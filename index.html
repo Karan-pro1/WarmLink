@@ -150,6 +150,95 @@
       padding: 20px;
     }
   }
+
+  body {
+    background: #f2f5f4;
+    max-width: 1260px;
+  }
+  section {
+    background: linear-gradient(115deg, #103732, #125649);
+    box-shadow: 0 10px 26px #143d3412;
+  }
+  #stats {
+    gap: 24px;
+  }
+  #stats > div {
+    flex: 1;
+    min-width: 85px;
+    color: #d4eae1;
+    font-size: 14px;
+  }
+  strong {
+    color: white;
+    font-size: 32px;
+  }
+  #priority {
+    background: #ffebd5;
+    padding: 18px 22px;
+    border-radius: 16px;
+    margin-top: 16px;
+    color: #75370f;
+  }
+  #priority span {
+    color: #81471f;
+  }
+  article {
+    border: 1px solid #e1e8e5;
+    box-shadow: 0 3px 8px #123c3305;
+  }
+  .first {
+    border: 2px solid #da8945;
+  }
+  .tag {
+    display: inline-block;
+    background: #ffebd5;
+    color: #854511;
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin: 0 0 10px;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 14px;
+  }
+  nav button {
+    color: #34564f;
+    background: #e1eae6;
+    padding: 9px 12px;
+    border-radius: 30px;
+  }
+  nav button[aria-pressed="true"],
+  nav button:hover {
+    background: #164f43;
+    color: white;
+  }
+  .track {
+    background: #eaf0ed;
+    display: flex;
+    height: 9px;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 14px;
+  }
+  .track i {
+    background: #14806c;
+  }
+  .track u {
+    background: #edab52;
+  }
+  @media (max-width: 800px) {
+    aside {
+      order: 1;
+    }
+    #stats {
+      gap: 12px;
+    }
+    #stats > div {
+      min-width: 38%;
+    }
+  }
 </style>
 <header>
   🧶 WarmLink<label
@@ -170,9 +259,11 @@
   <h1>Blanket dispatch</h1>
   <div id="stats" class="line"></div>
 </section>
+<div id="priority" class="line"></div>
 <main>
   <div>
     <h2>Collection points</h2>
+    <nav id="filters" aria-label="Filter pickups"></nav>
     <div id="runs"></div>
   </div>
   <aside>
@@ -232,6 +323,7 @@
     sync({ action, id, site, user: role.value, need });
   }
   role.onchange = () => render();
+  let filter = "All";
   function render() {
     const user = role.value,
       desk = user === "Desk",
@@ -240,13 +332,31 @@
       .map((x, i) => ({
         ...x,
         i,
+        sent: list.filter((r) => r.site === i && r.done).length * 5,
         held: list.filter((r) => r.site === i && !r.done).length * 5,
       }))
       .sort((a, b) => a.temp - b.temp);
     const best = needs.find((x) => x.need > x.held);
+    const gap = needs.reduce((n, x) => n + x.need - x.held, 0);
+    const stock = list.filter((r) => !r.owner).length * 5;
+    const shortfall = Math.max(0, gap - stock);
+    priority.innerHTML = `<div><b>${!gap ? "All requests covered" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
+    const groups = {
+      All: () => true,
+      Available: (r) => !r.owner,
+      "My pickups": (r) => r.owner === user && !r.done,
+      Delivered: (r) => r.done,
+    };
+    filters.innerHTML = Object.keys(groups)
+      .map(
+        (k) =>
+          `<button aria-pressed="${k === filter}" onclick="filter=this.dataset.key;render()" data-key="${k}">${k} · ${list.filter(groups[k]).length}</button>`,
+      )
+      .join("");
     stats.innerHTML = [
       [list.filter((r) => !r.owner).length * 5, "Available"],
       [list.filter((r) => r.owner && !r.done).length * 5, "Reserved"],
+      [gap, "Unassigned demand"],
       [list.filter((r) => r.done).length * 5, "Delivered"],
     ]
       .map(([n, l]) => "<div><strong>" + n + "</strong><br>" + l + "</div>")
@@ -254,15 +364,19 @@
     sites.innerHTML = needs
       .map(
         (x) =>
-          `<article><div class=line><b>${x.name}</b><b>${x.temp}°C</b></div><progress value="${x.held}" max="${x.need || 1}"></progress><span>${x.held} reserved of ${x.need} still needed</span>${desk ? `<p><input aria-label="Outstanding blankets" id=n${x.i} type=number step=5 min=0 max=500 value=${x.need}> <button onclick="act('update',0,${x.i},document.getElementById('n${x.i}').valueAsNumber)">Update</button></p>` : ""}</article>`,
+          `<article class="${best === x ? "first" : ""}">${best === x ? '<span class="tag">Highest priority</span>' : ""}<div class=line><b>${x.name}</b><b>${x.temp}°C</b></div>
+          <div class="track"><i style="width:${(100 * x.sent) / (x.sent + x.need || 1)}%"></i><u style="width:${(100 * x.held) / (x.sent + x.need || 1)}%"></u></div>
+          <span>${x.sent} delivered · ${x.held} reserved · ${x.need - x.held} unassigned</span>${desk ? `<p><input aria-label="Outstanding blankets" id=n${x.i} type=number step=5 min=0 max=500 value=${x.need}> <button onclick="act('update',0,${x.i},document.getElementById('n${x.i}').valueAsNumber)">Update</button></p>` : ""}</article>`,
       )
       .join("");
-    runs.innerHTML = list
-      .map(
-        (r, i) =>
-          `<article><div><b>${r.name}</b><span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Deliver</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
-      )
-      .join("");
+    runs.innerHTML =
+      list
+        .map((r, i) =>
+          !groups[filter](r)
+            ? ""
+            : `<article><div><b>${r.name}</b><span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Deliver</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
+        )
+        .join("") || "<article>No pickups in this view.</article>";
   }
   sync();
   setInterval(() => sync(), 2000);
