@@ -1,0 +1,23 @@
+# WarmLink
+Syntax Heist • Winter Hacks 2026 • Blanket Run
+
+Two volunteers see the last bundle. Who picks it up? WarmLink gives one person the reservation, keeps five blankets out of the available count and releases excess reservations if a shelter reduces its request.
+
+## Run locally
+Use Node.js 22 or 24. Run `npm ci`, `npm test`, then `npm start`. Open http://127.0.0.1:3000 in two tabs. On Windows run start.cmd. Stop with Ctrl+C. Delete state.json while stopped to reset.
+
+## AWS open-source integration
+The server evaluates rules.cedar through @cedar-policy/cedar-wasm on every mutation. Only the assigned volunteer can deliver or release. Only Desk can edit requests. A single Node process checks the latest state and writes the changed snapshot synchronously before accepting another mutation. Tabs refresh every two seconds. No cloud account required.
+
+## Demo script • about 90 seconds
+- 0–15s. Introduce a winter collection drive in Bhopal. Explain the three counts. All locations, temperatures and requests are examples.
+- 15–35s. Open a second tab as Vansh. Claim MP Nagar as Karan. Watch Vansh lose the claim button. Show rules.cedar and the ownership check. Run npm test to demonstrate duplicate rejection.
+- 35–55s. Switch the second tab to Shelter desk. Change Railway shelter to zero. Show the pickup returning to the pool and Lake shelter becoming the next destination.
+- 55–75s. Reclaim in the first tab and deliver. Verify delivered rises by five and Lake demand drops by five. Refresh to show persistence.
+- 75–90s. Explain that AWS open-source Cedar runs locally without a cloud account. End on the dashboard.
+
+## Scope
+Local prototype with simulated identities, no authentication. Never expose publicly as a service. Requests are outstanding blankets in multiples of five up to 500. Temperature breaks priority, with original order for ties. When demand falls, lower collection indexes keep their reservations first. Release applies before pickup only. No tracking of goods in transit.
+
+## Submission copy
+WarmLink helps winter relief volunteers decide where the next five blankets should go. It prioritizes the coldest shelter with unmet demand, prevents double claims and reallocates uncollected bundles when requests change. A local Node server evaluates Cedar authorization policies and persists each accepted handoff.

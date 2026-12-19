@@ -1,0 +1,269 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>WarmLink • Winter dispatch</title>
+<style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: auto;
+    max-width: 1160px;
+    padding: 0 4%;
+    background: #f7f6f0;
+    color: #183c36;
+    font: 16px system-ui;
+  }
+  header,
+  article,
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  header {
+    padding: 24px 0;
+    font-size: 23px;
+    font-weight: 800;
+  }
+  small,
+  label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  select,
+  button,
+  input {
+    padding: 11px;
+    border: 1px solid #dadfd9;
+    border-radius: 9px;
+    font: bold 14px system-ui;
+    color: inherit;
+    background: white;
+  }
+  button {
+    background: #17594d;
+    color: white;
+    cursor: pointer;
+    border: none;
+  }
+  button:hover {
+    background: #a94321;
+  }
+  section {
+    background: #113f38;
+    color: white;
+    padding: 32px;
+    border-radius: 22px;
+    position: relative;
+    overflow: hidden;
+  }
+  section:after {
+    content: "❄";
+    position: absolute;
+    font-size: 320px;
+    right: -18px;
+    top: -94px;
+    opacity: 0.09;
+    pointer-events: none;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 50px);
+    letter-spacing: -2px;
+    margin: 7px 0 22px;
+  }
+  section small,
+  em {
+    color: #ffc49c;
+    font-style: normal;
+  }
+  strong {
+    font-size: 27px;
+  }
+  section .line {
+    justify-content: start;
+    gap: 6vw;
+  }
+  main {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 28px;
+  }
+  article {
+    background: white;
+    padding: 17px;
+    margin-bottom: 10px;
+    border: 1px solid #e3e6de;
+    border-radius: 14px;
+  }
+  span {
+    display: block;
+    font-size: 13px;
+    color: #54706b;
+    margin-top: 5px;
+  }
+  h2 {
+    letter-spacing: -0.8px;
+    font-size: 21px;
+    margin-top: 28px;
+  }
+  aside article {
+    display: block;
+  }
+  progress {
+    width: 100%;
+    accent-color: #dc713e;
+    margin-top: 12px;
+  }
+  #msg {
+    position: fixed;
+    bottom: 15px;
+    background: #182f29;
+    color: white;
+    border-radius: 10px;
+    padding: 14px;
+    z-index: 2;
+  }
+  #msg:empty {
+    display: none;
+  }
+  footer {
+    padding: 25px 0;
+    color: #56746c;
+    font-size: 13px;
+  }
+  input {
+    width: 85px;
+  }
+  @media (max-width: 800px) {
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    aside {
+      order: -1;
+    }
+    section {
+      padding: 20px;
+    }
+  }
+</style>
+<header>
+  🧶 WarmLink<label
+    >Demo role &nbsp;
+    <select id="role">
+      <option>Karan</option>
+      <option>Vansh</option>
+      <option>Dhruv</option>
+      <option>Satyam</option>
+      <option value="Desk">Shelter desk</option>
+    </select></label
+  >
+</header>
+<section>
+  <small
+    >BHOPAL &nbsp; / &nbsp; WINTER RELIEF &nbsp; • &nbsp; SAMPLE DATA</small
+  >
+  <h1>Blanket dispatch</h1>
+  <div id="stats" class="line"></div>
+</section>
+<main>
+  <div>
+    <h2>Collection points</h2>
+    <div id="runs"></div>
+  </div>
+  <aside>
+    <h2>Shelter requests</h2>
+    <div id="sites"></div>
+    <small
+      >We suggest the coldest shelter with room for five more blankets. Each
+      pickup is one sealed bundle.</small
+    >
+  </aside>
+</main>
+<footer>
+  Syntax Heist &nbsp; / &nbsp; AWS Winter Hacks &nbsp; • &nbsp; Local demo with
+  Cedar authorization
+</footer>
+<div role="status" id="msg"></div>
+<script>
+  let state, timer;
+  function notify(text) {
+    msg.textContent = text;
+    clearTimeout(timer);
+    timer = setTimeout(() => (msg.textContent = ""), 4000);
+  }
+  async function sync(data) {
+    try {
+      const res = await fetch(
+        "/api",
+        data
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(data),
+            }
+          : {},
+      );
+      const next = await res.json();
+      if (data)
+        notify(
+          res.ok
+            ? {
+                claim: "Pickup reserved",
+                release: "Bundle released",
+                deliver: "Five blankets delivered",
+                update: "Demand updated. Surplus slots released.",
+              }[data.action]
+            : "Request declined. Check availability, role and quantity.",
+        );
+      if (data || JSON.stringify(next) !== JSON.stringify(state)) {
+        state = next;
+        render();
+      }
+    } catch {
+      notify("Connection lost. Check your local server.");
+    }
+  }
+  function act(action, id, site, need) {
+    sync({ action, id, site, user: role.value, need });
+  }
+  role.onchange = () => render();
+  function render() {
+    const user = role.value,
+      desk = user === "Desk",
+      list = state.runs;
+    const needs = state.sites
+      .map((x, i) => ({
+        ...x,
+        i,
+        held: list.filter((r) => r.site === i && !r.done).length * 5,
+      }))
+      .sort((a, b) => a.temp - b.temp);
+    const best = needs.find((x) => x.need > x.held);
+    stats.innerHTML = [
+      [list.filter((r) => !r.owner).length * 5, "Available"],
+      [list.filter((r) => r.owner && !r.done).length * 5, "Reserved"],
+      [list.filter((r) => r.done).length * 5, "Delivered"],
+    ]
+      .map(([n, l]) => "<div><strong>" + n + "</strong><br>" + l + "</div>")
+      .join("");
+    sites.innerHTML = needs
+      .map(
+        (x) =>
+          `<article><div class=line><b>${x.name}</b><b>${x.temp}°C</b></div><progress value="${x.held}" max="${x.need || 1}"></progress><span>${x.held} reserved of ${x.need} still needed</span>${desk ? `<p><input aria-label="Outstanding blankets" id=n${x.i} type=number step=5 min=0 max=500 value=${x.need}> <button onclick="act('update',0,${x.i},document.getElementById('n${x.i}').valueAsNumber)">Update</button></p>` : ""}</article>`,
+      )
+      .join("");
+    runs.innerHTML = list
+      .map(
+        (r, i) =>
+          `<article><div><b>${r.name}</b><span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Deliver</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
+      )
+      .join("");
+  }
+  sync();
+  setInterval(() => sync(), 2000);
+</script>

@@ -1,0 +1,12 @@
+{
+  "name": "warmlink",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@cedar-policy/cedar-wasm": "^4.16.0"
+  }
+}
