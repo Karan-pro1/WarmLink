@@ -29,13 +29,14 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     !r ||
     !t ||
     !["Karan", "Vansh", "Dhruv", "Satyam", "Desk", "Donor"].includes(user) ||
-    !["donate","update", "claim", "deliver", "release"].includes(action)
+    !["confirm","donate","update", "claim", "deliver", "release"].includes(action)
   )
     return false;
   const reserved =
     s.runs.filter((x) => x.site === site && !x.done && x !== r).length * 5;
   const context = {
     open: !r.owner && !["Desk","Donor"].includes(user),
+    pending: !!r.pending, sameSite: r.site === site,
     mine: r.owner === user && r.site === site,
     needed: action === "claim" ? t.need - reserved >= 5 : t.need >= 5,
     done: r.done,
@@ -60,10 +61,12 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
   if (action === "update") {
     if (!Number.isInteger(need) || need < 0 || need > 500 || need % 5)
       return false;
+    const locked=s.runs.filter(x=>x.site===site && x.pending).length;
+    if(need<locked*5)return false;
     t.need = need;
-    let slots = need / 5;
+    let slots = need / 5 - locked;
     for (const x of s.runs)
-      if (x.site === site && !x.done && slots-- <= 0) {
+      if (x.site === site && !x.done && !x.pending && slots-- <= 0) {
         x.owner = null;
         x.site = null;
       }
@@ -76,7 +79,10 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     r.owner = null;
     r.site = null;
   }
-  if (action === "deliver") {
+  if (action === "deliver") r.pending=true;
+  if (action === "confirm") {
+    r.pending=false;
+    r.confirmedAt=new Date().toISOString();
     r.done = true;
     t.need -= 5;
   }
