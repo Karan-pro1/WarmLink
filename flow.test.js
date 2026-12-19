@@ -24,3 +24,11 @@ test("Reduced demand frees surplus reservations", () => {
   assert.equal(s.runs[1].owner, null);
   assert(run("release", 0));
 });
+test("Donation creates distinct pickup bundles and prevents duplicate receipts",()=>{
+const s=seed(), d={action:"donate",id:1,site:0,user:"Donor",alias:"KC",need:10,receipt:"12345678-1234-1234-1234-123456789012"}
+for (const invalid of [{alias:"<script>"},{need:3},{user:"Desk"},{user:"Karan"}])assert(!change(s,{...d,...invalid}))
+assert(change(s,d));assert(!change(s,d));assert.equal(s.runs.length,8)
+const a={action:"claim",id:6,site:0,user:"Donor"}
+assert(!change(s,a));a.user="Karan";assert(change(s,a))
+assert(change(s,{...a,action:"deliver"}));assert.equal(s.runs[7].owner,null)
+})

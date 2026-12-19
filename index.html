@@ -286,7 +286,7 @@
       <option>Vansh</option>
       <option>Dhruv</option>
       <option>Satyam</option>
-      <option value="Desk">Shelter desk</option>
+      <option value="Donor">Donor</option><option value="Desk">Shelter desk</option>
     </select></label
   >
 </header>
@@ -297,8 +297,17 @@
   <h1>Blanket dispatch</h1>
   <div id="stats" class="line"></div>
 </section>
+<div hidden id="giving">
+<h2>Register a drop-off</h2>
+<p>Only record blankets already at the collection point. Each bundle contains five blankets.</p>
+<form id="gift" class="line">
+<label>Donor alias<input id="nickname" maxlength="30" required placeholder="e.g. Team KC" pattern="[A-Za-z0-9][A-Za-z0-9 ._\-]{0,29}" title="Use a short English alias starting with a letter or number"></label>
+<label>Collection point<select id="place"></select></label>
+<label>Blankets<input type="number" id="quantity" min="5" max="50" step="5" value="10" required></label>
+<button id="submitGift">Record donation</button></form>
+<span>Demo profiles use an alias only. All entries are visible to the team.</span><div id="ledger"></div></div>
 <div id="priority" class="line"></div>
-<div id="atlas">
+<article id="connection" style="display:none" role="alert"></article><div id="atlas">
   <div class="line">
     <h2>Bhopal relief map</h2>
     <button onclick="weather()">Refresh weather</button>
@@ -314,7 +323,7 @@
   </p>
   <b id="suggestion"></b>
 </div>
-<main>
+<div id="impact"><h2>Delivery progress</h2><p id="summary"></p><div id="chart"></div><span>Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></div><main>
   <div>
     <h2>Collection points</h2>
     <nav id="filters" aria-label="Filter pickups"></nav>
@@ -343,7 +352,10 @@
     timer = setTimeout(() => (msg.textContent = ""), 4000);
   }
   async function sync(data) {
+    const statusBox=document.getElementById("connection");
+    let received=false;
     try {
+      if(location.port!=="3000" || !["127.0.0.1","localhost"].includes(location.hostname)) throw Error("Wrong address");
       const res = await fetch(
         "/api",
         data
@@ -355,11 +367,15 @@
           : {},
       );
       const next = await res.json();
+      if(!Array.isArray(next.sites)||!Array.isArray(next.runs)) throw Error("Invalid API response");
+      received=true;
+      statusBox.style.display="none";
+      if(data?.action==="donate" && next.runs.some(r=>r.receipt===data.receipt)){token=null;gift.reset()}
       if (data)
         notify(
           res.ok
             ? {
-                claim: "Pickup reserved",
+                claim: "Pickup reserved",donate:"Donation recorded",
                 release: "Bundle released",
                 deliver: "Five blankets delivered",
                 update: "Demand updated. Surplus slots released.",
@@ -370,16 +386,31 @@
         state = next;
         render();
       }
-    } catch {
-      notify("Connection lost. Check your local server.");
+    } catch (err) {
+      statusBox.style.display="block";
+      if(received) statusBox.textContent="Display error: "+err.message;
+      else statusBox.innerHTML='Start <b>node server.js</b> in AWS_Winter_Hack and open <a href="http://127.0.0.1:3000/">WarmLink on port 3000</a>. Dispatch data unavailable.';
+      if(!state)document.getElementById("detail").textContent="Waiting for the local dispatch server.";
     }
   }
   function act(action, id, site, need) {
     sync({ action, id, site, user: role.value, need });
   }
-  role.onchange = () => render();
+
+  role.onchange = () => {filter="All";render();requestAnimationFrame(()=>cityMap?.invalidateSize())};
+  let token;
+  gift.oninput=()=>token=null;
+  gift.onsubmit=async e=>{
+    e.preventDefault();
+    if(!state||submitGift.disabled)return;
+    submitGift.disabled=true;
+    token??=crypto.randomUUID();
+    try{await sync({action:"donate",user:role.value,site:0,id:Number(place.value),need:Number(quantity.value),alias:nickname.value.trim(),receipt:token})}
+    finally{submitGift.disabled=false}
+  };
   let filter = "All";
   function render() {
+    if(!state)return;
     const user = role.value,
       desk = user === "Desk",
       list = state.runs;
@@ -392,8 +423,35 @@
         held: list.filter((r) => r.site === i && !r.done).length * 5,
       }))
       .sort((a, b) => a.temp - b.temp || b.need - b.held - (a.need - a.held));
+    const donor=user==="Donor";
+    document.body.classList.toggle("coordinator",desk);
+    giving.hidden=!donor;
+    document.querySelector("main").hidden=donor;
+    runs.parentElement.hidden=desk;
+    document.querySelector("h1").textContent=donor?"Donation desk":desk?"Shelter coordination":"Blanket dispatch";
+    if(!place.options.length)list.slice(0,6).forEach((r,i)=>place.add(new Option(r.name,i)));
+    const entries=new Map();
+    for(const r of list)if(r.receipt){
+      if(!entries.has(r.receipt))entries.set(r.receipt,{...r,total:0,sent:0});
+      const row=entries.get(r.receipt);row.total+=5;if(r.done)row.sent+=5;
+    }
+    ledger.replaceChildren();
+    for(const entry of [...entries.values()].reverse().slice(0,5)){
+      const el=document.createElement("article");
+      el.textContent=entry.alias+" · "+entry.name+" · "+entry.sent+" of "+entry.total+" delivered · #"+entry.receipt.slice(0,8);
+      ledger.append(el);
+    }
+    const delivered=needs.reduce((sum,x)=>sum+x.sent,0);
+    const total=needs.reduce((sum,x)=>sum+x.need+x.sent,0);
+    document.getElementById("summary").textContent=delivered+" of "+total+" requested blankets delivered · "+entries.size+" new drop-offs · "+(list.length-6)*5+" blankets added";
+    chart.innerHTML=needs.map(x=>`<div><b>${x.name}</b><div class="track"><i style="width:${100*x.sent/(x.sent+x.need||1)}%"></i><u style="width:${100*x.held/(x.sent+x.need||1)}%"></u></div><span>${x.sent} delivered · ${x.held} reserved · ${x.need-x.held} open</span></div>`).join("");
     const best = needs.find((x) => x.need > x.held);
-    draw(needs, best, list);
+    try {draw(needs,best,list)} catch(error){
+      console.warn(error);
+      try {cityMap?.remove()}catch{}
+      cityMap=null;
+      draw(needs,best,list,true);
+    }
     const gap = needs.reduce((n, x) => n + x.need - x.held, 0);
     const stock = list.filter((r) => !r.owner).length * 5;
     const shortfall = Math.max(0, gap - stock);
@@ -431,7 +489,7 @@
         .map((r, i) =>
           !groups[filter](r)
             ? ""
-            : `<article><div><b>${r.name}</b><span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Deliver</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
+            : `<article><div><b>${r.name}</b> ${r.receipt?"· #"+r.receipt.slice(0,8):""}<span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Deliver</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk && !donor ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
         )
         .join("") || "<article>No pickups in this view.</article>";
   }
@@ -453,10 +511,12 @@
     group,
     pending = false;
   const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 102.2);
-  function draw(needs, best, list) {
+  function draw(needs, best, list, fallback=false) {
+    const plot=document.getElementById("plot"),detail=document.getElementById("detail"),suggestion=document.getElementById("suggestion");
+    const available=points.map((_,i)=>list.filter((r,j)=>(r.point??j)===i&&!r.owner).length);
     const order = points
       .map((p, i) => ({ p, i, d: best ? km(p, shelters[best.i]) : 0 }))
-      .filter((x) => !list[x.i].owner)
+      .filter((x) => available[x.i]>0)
       .sort((a, b) => a.d - b.d);
     const near = best && order[0];
     suggestion.textContent = near
@@ -479,15 +539,12 @@
         label:
           list[i].name +
           " · " +
-          (list[i].done
-            ? "Delivered"
-            : list[i].owner
-              ? "Reserved"
-              : "Available"),
-        color: list[i].owner ? "#637583" : "#087662",
+          (available[i]*5)+" blankets available",
+        color: !available[i] ? "#637583" : "#087662",
       })),
     ];
-    if (!window.L) {
+    if (fallback || !window.L) {
+      detail.textContent="Coordinate view · Select a point for details.";
       plot.innerHTML = pins
         .map(
           ({ p, label, color }, i) =>

@@ -1,3 +1,4 @@
+process.chdir(__dirname);
 const fs = require("node:fs"),
   http = require("node:http");
 const cedar = require("@cedar-policy/cedar-wasm/nodejs");
@@ -19,7 +20,7 @@ function seed() {
     ].map((name) => ({ name, owner: null, site: null, done: false })),
   };
 }
-function change(s, { id, user, action, site, need }) {
+function change(s, { id, user, action, site, need, alias, receipt }) {
   const r = s.runs[id],
     t = s.sites[site];
   if (
@@ -27,14 +28,14 @@ function change(s, { id, user, action, site, need }) {
     !Number.isInteger(site) ||
     !r ||
     !t ||
-    !["Karan", "Vansh", "Dhruv", "Satyam", "Desk"].includes(user) ||
-    !["update", "claim", "deliver", "release"].includes(action)
+    !["Karan", "Vansh", "Dhruv", "Satyam", "Desk", "Donor"].includes(user) ||
+    !["donate","update", "claim", "deliver", "release"].includes(action)
   )
     return false;
   const reserved =
     s.runs.filter((x) => x.site === site && !x.done && x !== r).length * 5;
   const context = {
-    open: !r.owner && user !== "Desk",
+    open: !r.owner && !["Desk","Donor"].includes(user),
     mine: r.owner === user && r.site === site,
     needed: action === "claim" ? t.need - reserved >= 5 : t.need >= 5,
     done: r.done,
@@ -48,6 +49,14 @@ function change(s, { id, user, action, site, need }) {
     policies,
   });
   if (result.response?.decision !== "allow") return false;
+  if (action === "donate") {
+    if (id < 0 || id >= 6 || !Number.isInteger(need) || need<5 || need>50 || need%5 ||
+        typeof alias!=="string" || !/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,29}$/.test(alias) ||
+        typeof receipt!=="string" || !/^[a-f0-9-]{36}$/.test(receipt) ||
+        s.runs.some(x=>x.receipt===receipt)) return false;
+    for(let i=0;i<need;i+=5)
+      s.runs.push({name:r.name,point:id,alias,receipt,owner:null,site:null,done:false});
+  }
   if (action === "update") {
     if (!Number.isInteger(need) || need < 0 || need > 500 || need % 5)
       return false;
@@ -83,6 +92,10 @@ if (require.main === module) {
       res.setHeader("Cache-Control", "no-store");
       if (req.url === "/") {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
+        if (!fs.existsSync("index.html")) {
+          res.writeHead(503);
+          return res.end("Copy index.html beside server.js and refresh.");
+        }
         return res.end(fs.readFileSync("index.html"));
       }
       res.setHeader("Content-Type", "application/json");

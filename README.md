@@ -17,7 +17,14 @@ The server evaluates rules.cedar through @cedar-policy/cedar-wasm on every mutat
 - 75–90s. Explain that AWS open-source Cedar runs locally without a cloud account. End on the dashboard.
 
 ## Scope
-Local prototype with simulated identities, no authentication. Never expose publicly as a service. Requests are outstanding blankets in multiples of five up to 500. Temperature breaks priority, with original order for ties. When demand falls, lower collection indexes keep their reservations first. Release applies before pickup only. No tracking of goods in transit.
+Local prototype with simulated identities, no authentication. Never expose publicly as a service. Requests are outstanding blankets in multiples of five up to 500. Temperature takes priority, then uncovered demand and original order. When demand falls, lower collection indexes keep their reservations first. Release applies before pickup only. No tracking of goods in transit.
 
 ## Submission copy
 WarmLink helps winter relief volunteers decide where the next five blankets should go. It prioritizes the coldest shelter with unmet demand, prevents double claims and reallocates uncollected bundles when requests change. A local Node server evaluates Cedar authorization policies and persists each accepted handoff.
+
+## Donor and coordinator demo
+Select Donor and enter a shared demo alias, collection point and 5–50 blankets in groups of five. This records a physical drop-off and immediately creates available bundles. The five latest receipts show delivery progress. Donor aliases are public to all demo users. There are no account credentials or verified identities.
+
+Switch to Karan to claim one of the new bundles at the bottom of the list. Select Deliver and check Delivery progress. Shelter desk can edit outstanding demand, including reservations, in multiples of five. New drop-offs exclude the initial 30 sample blankets.
+
+The map uses illustrative coordinates in Bhopal. Open-Meteo supplies model estimates refreshed every 15 minutes and sample temperatures take over if unavailable. Among eligible shelters we suggest the coldest, then the largest uncovered request, then original order. Distance is approximate and straight-line. Leaflet and OpenStreetMap supply the online map. If Leaflet fails to load, numbered points provide a coordinate view. The server and Cedar policies work locally.
