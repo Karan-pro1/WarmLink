@@ -1,30 +1,60 @@
-# WarmLink
-Syntax Heist • Winter Hacks 2026 • Blanket Run
+# WarmLink · Winter relief in Bhopal
 
-Two volunteers see the last bundle. Who picks it up? WarmLink gives one person the reservation, keeps five blankets out of the available count and releases excess reservations if a shelter reduces its request.
+**Where should the next five blankets go?** Three shelters request 45 blankets. Six collection points have 30. WarmLink helps volunteers reserve a bundle, find a destination and track the handoff until a shelter confirms receipt.
 
-## Run locally
-Use Node.js 22 or 24. Run `npm ci`, `npm test`, then `npm start`. Open http://127.0.0.1:3000 in two tabs. On Windows run start.cmd. Stop with Ctrl+C. Delete state.json while stopped to reset.
+Built by **Syntax Heist** for Winter Hacks 2026 · Blanket Run
 
-## AWS open-source integration
-The server evaluates rules.cedar through @cedar-policy/cedar-wasm on every mutation. Only the assigned volunteer can mark a drop-off or release an unsubmitted bundle. Only Shelter desk can confirm receipt. Only Desk can edit requests. A single Node process checks the latest state and writes the changed snapshot synchronously before accepting another mutation. Tabs refresh every two seconds. No cloud account required.
+## Try it in two minutes
 
-## Demo script • about 90 seconds
-- 0–15s. Introduce a winter collection drive in Bhopal. Explain the three counts. All locations, temperatures and requests are examples.
-- 15–35s. Open a second tab as Vansh. Claim MP Nagar as Karan. Watch Vansh lose the claim button. Show rules.cedar and the ownership check. Run npm test to demonstrate duplicate rejection.
-- 35–55s. Switch the second tab to Shelter desk. Change Railway shelter to zero. Show the pickup returning to the pool and Lake shelter becoming the next destination.
-- 55–75s. Reclaim in the first tab and mark dropped off. Switch to Shelter desk and confirm receipt. Verify delivered rises by five and Lake demand drops by five. Refresh to show persistence.
-- 75–90s. Explain that AWS open-source Cedar runs locally without a cloud account. End on the dashboard.
+Use sample aliases only. The role selector simulates identities.
 
-## Scope
-Local prototype with simulated identities, no authentication. Never expose publicly as a service. Requests are outstanding blankets in multiples of five up to 500. Temperature takes priority, then uncovered demand and original order. When demand falls, lower collection indexes keep their reservations first. Release applies before the drop-off is reported. Pending handoffs cannot be released or removed by demand edits. The server stores the confirmation time. Prior completed deliveries remain counted without a retrospective confirmation. No tracking of goods in transit.
+1. Choose **Donor**. Record 10 blankets at MP Nagar. The shortage falls from 15 to five. Save the receipt ID.
+2. Choose **Karan**. Under Dispatch & requests, claim one new bundle bearing that ID. Switch to **Vansh** to see the reservation.
+3. Return to **Karan** and select **Mark dropped off**. The five blankets remain reserved.
+4. Choose **Shelter desk** and confirm the bundle. Check the donor receipt for five of ten delivered.
+5. Set the highlighted shelter’s outstanding request to zero. Check the next destination. A request cannot drop below the quantity awaiting confirmation.
 
-## Submission copy
-WarmLink helps winter relief volunteers decide where the next five blankets should go. It prioritizes the coldest shelter with unmet demand, prevents double claims and reallocates uncollected bundles when requests change. A local Node server evaluates Cedar authorization policies and persists each accepted handoff.
+## Run the shared local version
 
-## Donor and coordinator demo
-Select Donor and enter a shared demo alias, collection point and 5–50 blankets in groups of five. This records a physical drop-off and immediately creates available bundles. The five latest receipts show delivery progress. Donor aliases are public to all demo users. There are no account credentials or verified identities.
+Install Node.js 22 or 24. In the project folder run
 
-Switch to Karan to claim one of the new bundles at the bottom of the list. Select Mark dropped off. In Shelter desk, check the bundle number and select Confirm receipt. Check Delivery progress. Shelter desk can edit outstanding demand, including reservations, in multiples of five. New drop-offs exclude the initial 30 sample blankets.
+```sh
+npm ci
+npm test
+npm start
+```
 
-The map uses illustrative coordinates in Bhopal. Open-Meteo supplies model estimates refreshed every 15 minutes and sample temperatures take over if unavailable. Among eligible shelters we suggest the coldest, then the largest uncovered request, then original order. Distance is approximate and straight-line. Leaflet and OpenStreetMap supply the online map. If Leaflet fails to load, numbered points provide a coordinate view. The server and Cedar policies work locally.
+Open http://127.0.0.1:3000 in two tabs for a shared board. Keep the server running. If the port is busy, stop the earlier instance before restarting. To reset, stop the server and move state.json outside the project as a backup.
+
+## How AWS fits
+
+WarmLink uses AWS open-source **Cedar** via @cedar-policy/cedar-wasm. The Node server checks rules.cedar before every change. A volunteer can release only their own unsubmitted reservation. Only the shelter desk can confirm a pending bundle at its assigned destination. The application rejects duplicate confirmations and repeated donation receipt IDs.
+
+```mermaid
+flowchart TD
+  UI[Role dashboard] -->|GET and POST| API[Node HTTP server]
+  API --> Check[Validate bundle and request]
+  Check --> Policy[Cedar authorization]
+  Policy -->|Allow| Save[Persist state.json]
+  Policy -->|Deny| Reject[Reject change]
+  Save --> UI
+  Weather[Open-Meteo estimates] --> UI
+  Tiles[Leaflet and OpenStreetMap] --> UI
+```
+
+## Allocation and availability
+
+- Each bundle contains five blankets. Unassigned demand equals outstanding requests minus reservations, including pending handoffs. Shortage subtracts available inventory from unassigned demand, floored at zero.
+- The interface suggests the coldest shelter with open demand. Larger unmet requests break temperature ties, followed by original order. Distance is approximate straight-line distance. Volunteers can choose another pickup.
+- Open-Meteo estimates refresh every 15 minutes. Missing or stale readings trigger labeled samples. Leaflet uses OpenStreetMap tiles. If Leaflet fails to load, numbered coordinates remain selectable.
+- When demand falls, pending bundles stay locked. Earlier unsubmitted bundles by list order keep the remaining slots. Surplus reservations return to stock.
+
+## Static demo and limitations
+
+Run `node build-demo.js` after changing the source. The generated docs folder is ready for GitHub Pages on main. The browser runs Cedar WebAssembly against session storage. Each tab is independent. Reset demo clears that tab. Use the Node version for shared reservations.
+
+This is a prototype with fictional locations, demo roles and sample stock. Neither version authenticates identities. Browser-side checks demonstrate policy logic only. No cloud deployment, AWS account or cloud keys are required for local use. Production would need authenticated users, shelter membership checks, a transactional database and independent delivery evidence.
+
+## Credits
+
+[Cedar](https://github.com/cedar-policy/cedar) · [Open-Meteo](https://open-meteo.com/) · [Leaflet](https://leafletjs.com/) · [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)

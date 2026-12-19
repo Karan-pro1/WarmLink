@@ -306,8 +306,14 @@ button{transition:background .2s}
   rel="stylesheet"
   href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 />
-<header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg>WarmLink</div><label
+<div id="welcome" hidden style="margin:24px 0">
+<section><small>SYNTAX HEIST　 /　 WINTER HACKS 2026</small>
+<h1>Where should the next five blankets go?</h1>
+<p style="max-width:620px;line-height:1.6">Follow one bundle across Bhopal. Register a donation, claim a pickup and let the shelter confirm it arrived.</p>
+<div class="line" style="justify-content:flex-start"><button style="background:#ffd3a1;color:#163c36" onclick="enterDemo('Donor')">Register a donation →</button>
+<button onclick="enterDemo('Karan')">Volunteer dispatch</button><button onclick="enterDemo('Desk')">Shelter desk</button></div>
+</section></div><header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg>WarmLink</div><button onclick="welcome.hidden=!welcome.hidden;window.scrollTo(0,0)">Quick start</button><label
     >Demo role &nbsp;
     <select id="role">
       <option>Karan</option>
@@ -427,6 +433,8 @@ button{transition:background .2s}
     sync({ action, id, site, user: role.value, need });
   }
 
+  const welcome=document.getElementById('welcome')
+  function enterDemo(user){welcome.hidden=true;role.value=user;role.onchange()}
   role.onchange = () => {filter="All";render();requestAnimationFrame(()=>cityMap?.invalidateSize())};
   let token;
   gift.oninput=()=>token=null;
@@ -461,7 +469,7 @@ button{transition:background .2s}
     giving.hidden=!donor;
     document.querySelector("main").hidden=donor;
     runs.parentElement.hidden=desk;
-    document.querySelector("h1").textContent=donor?"Donation desk":desk?"Shelter coordination":"Blanket dispatch";
+    document.querySelector("header ~ section h1").textContent=donor?"Donation desk":desk?"Shelter coordination":"Blanket dispatch";
     if(!place.options.length)list.slice(0,6).forEach((r,i)=>place.add(new Option(r.name,i)));
     const entries=new Map();
     for(const r of list)if(r.receipt){
