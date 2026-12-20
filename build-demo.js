@@ -5,13 +5,14 @@ const server=read('server.js')
 const core=server.slice(server.indexOf('function seed()'),server.indexOf('module.exports'))
 if(!core.includes('function change('))throw Error('Check shared logic before rebuilding')
 const html=read('index.html')
-const start=html.indexOf('      if(location.port')
+const start=html.indexOf('      if(data==="replay"')
 const end=html.indexOf('      const next = await res.json();',start)
 if(start<0||end<0)throw Error('Check API adapter')
 const adapter=`
       const [cedar]=await engine
       const policies={staticPolicies:${JSON.stringify(read('rules.cedar'))}}
       ${core}
+      if(data==="replay")return replay()
       const key='warmlink-6'
       const snapshot=JSON.parse(sessionStorage.getItem(key)||'null')||seed()
       const ok=!data||change(snapshot,data)

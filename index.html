@@ -615,6 +615,11 @@ button{transition:background .2s}
   <div><b id="taskTitle"></b><span id="taskDetail"></span></div>
   <a class="action" id="taskLink"></a>
 </div>
+<article data-view="dashboard" style="flex-wrap:wrap;background:#e1f1ea">
+<div><b>Two volunteers, one bundle</b><span>Test Cedar on a separate sample board. Your inventory stays unchanged.</span></div>
+<button onclick="showReplay()">Run dispatch test</button>
+<div id="proof" role="status" style="flex-basis:100%;line-height:1.6" hidden></div></article>
+<div id="reroutes" role="status"></div>
 <div hidden id="inbox" data-view="handoffs"><h2>Confirm handoffs</h2><span>Check the bundle number and destination before confirming. Pending blankets stay reserved.</span><div id="handoffs"></div></div>
 <div hidden id="giving" data-view="donate receipts">
 <div data-view="donate">
@@ -762,6 +767,7 @@ button{transition:background .2s}
     const statusBox=document.getElementById("connection");
     let received=false;
     try {
+      if(data==="replay")return await (await fetch("/replay")).json();
       if(location.port!=="3000" || !["127.0.0.1","localhost"].includes(location.hostname)) throw Error("Wrong address");
       const res = await fetch(
         "/api",
@@ -788,6 +794,7 @@ button{transition:background .2s}
         actionError.textContent = "";
         if (res.ok) notify({
                 claim: "Pickup reserved. Open My pickups to manage it.",donate:"Donation recorded",
+                pickup:"Bundle collected",redirect:"Destination updated",return:"Returned to collection point",
                 release: "Bundle released",
                 deliver: "Awaiting shelter confirmation",confirm:"Shelter confirmed five blankets",
                 update: "Demand updated. Surplus slots released.",
@@ -796,6 +803,9 @@ button{transition:background .2s}
           actionError.textContent = {
             donate:"Donation not saved. Check your alias and quantity, then check recent receipts before trying again.",
             claim:"This pickup is no longer available for that shelter. Choose an available pickup.",
+            pickup:"Could not collect this bundle. Check your reservation in My pickups.",
+            redirect:"Could not redirect the bundle. Check the latest shelter requests.",
+            return:"Could not record the return. Check the bundle’s current status in My pickups.",
             confirm:"Could not confirm receipt. Check whether the delivery is still waiting for this shelter.",
             update:"Could not update this request. Check the current minimum and use a multiple of five.",
             release:"Could not release this pickup. Check that it is still reserved by you.",
@@ -813,9 +823,19 @@ button{transition:background .2s}
       if (statusBox.dataset.failed && !received) return;
       statusBox.dataset.failed = "true";
       if(received) statusBox.textContent="Display error: "+err.message;
-      else statusBox.innerHTML='Dispatch data unavailable. Check the local server. Retrying automatically.';
+      else statusBox.innerHTML='Dispatch data unavailable. Check the WarmLink server at <a href="http://127.0.0.1:3000/">port 3000</a>. Retrying automatically.';
       if(!state)document.getElementById("detail").textContent="Waiting for the local dispatch server.";
     }
+  }
+  async function showReplay(){
+    proof.hidden=false;
+    proof.textContent="Checking policies…";
+    const result=await sync("replay");
+    if(!result){proof.textContent="Test unavailable. Check the connection.";return}
+    const {first,second,picked,closed,held,redirected}=result;
+    proof.innerHTML=first && !second && picked && closed && held && redirected
+      ? "<b>1 · Karan claims B1. Cedar denies Vansh’s second claim.</b><br>2 · Karan collects five blankets. Railway closes its request. B1 stays with Karan.<br>3 · Karan redirects B1 to Lake. One owner, five blankets still in transit."
+      : "Unexpected policy result. Check the dispatch rules.";
   }
   function act(action, id, site, need) {
     sync({ action, id, site, user: role.value, need });
@@ -1041,8 +1061,13 @@ button{transition:background .2s}
     }
     const gap = needs.reduce((n, x) => n + x.need - x.held, 0);
     const stock = list.filter((r) => !r.owner).length * 5;
-    const shortfall = Math.max(0, gap - stock);
-    priority.innerHTML = `<div><b>${!gap ? "All requests covered" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
+    const diverted=list.filter(r=>r.carrying && r.site===null);
+    const shortfall = Math.max(0, gap - stock - diverted.length*5);
+    updateBundles(reroutes,list.map((r,i)=>r.carrying && r.site===null ?
+      `<article id="reroute-${i}" tabindex="-1" style="background:#fff0db"><div><b>B${i+1} · Destination closed</b><span>${r.owner} still has five blankets from ${r.name}. ${best?"Choose the next shelter.":"Return them to the collection point."}</span></div>
+      ${user===r.owner?`<div class="bundle-actions">${best?`<button id="redirect-${i}" aria-label="Redirect to ${best.name} · B${i+1}" onclick="act('redirect',${i},${best.i})">Redirect to ${best.name}</button>`:""} <button class="secondary" id="return-${i}" aria-label="Confirm physical return of B${i+1} to ${r.name}" onclick="if(confirm('Already returned to ${r.name}?'))act('return',${i},0)">Confirm physical return</button></div>`:""}</article>`:"").join(""));
+
+    priority.innerHTML = `<div><b>${!gap ? "All requests covered" : diverted.length ? "Redirect carried bundles first" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : diverted.length ? "See the destination change above." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
     const groups = {
       all: () => true,
       available: r => !r.owner,
@@ -1062,7 +1087,7 @@ button{transition:background .2s}
     else if (desk) task("No deliveries waiting", "Keep the number of blankets each shelter needs up to date.", "Manage requests →", "shelters");
     else if (active.length) {
       const next = active.find(r => !r.pending);
-      const route = next ? next.name+" → "+state.sites[next.site].name : "Awaiting shelter confirmation";
+      const route = next ? next.name+" → "+(state.sites[next.site]?.name || "Needs redirect") : "Awaiting shelter confirmation";
       const pendingBlankets = active.filter(r=>r.pending).length*5;
       const detail = active.length*5+" blankets reserved" + (pendingBlankets && next ? " · "+pendingBlankets+" awaiting confirmation" : "");
       task(route, detail, "View my pickups →", "mine");
@@ -1122,13 +1147,15 @@ button{transition:background .2s}
     let controls;
     if (run.done) controls = "✓ Delivered · "+run.owner;
     else if (run.pending) controls = "Awaiting shelter confirmation";
-    else if (run.owner === user) controls = `<div class="bundle-actions">
-      ${button("release","Release",run.site)} ${button("deliver","Mark dropped off",run.site)}</div>`;
-    else if (run.owner) controls = "Reserved · "+run.owner;
+    else if (run.carrying && run.site === null) controls = "In transit · "+run.owner;
+    else if (run.owner === user) controls = run.carrying
+      ? button("deliver","Mark dropped off",run.site)
+      : `<div class="bundle-actions">${button("release","Release",run.site)} ${button("pickup","Picked up",run.site)}</div>`;
+    else if (run.owner) controls = (run.carrying ? "In transit · " : "Reserved · ")+run.owner;
     else controls = best ? button("claim","Claim pickup",best.i) : "Available";
     return `<article id="bundle-${id}" tabindex="-1"><div><b>${name}</b>
       ${run.receipt?"· #"+run.receipt.slice(0,8):""}
-      <span>5 blankets → ${destination?.name || "No open requests"}</span></div>${controls}</article>`;
+      <span>5 blankets → ${destination?.name || (run.carrying ? "Needs redirect" : "No open requests")}</span></div>${controls}</article>`;
   }
   const bundleMarkup = new WeakMap();
   function updateBundles(container,html) {
@@ -1140,7 +1167,7 @@ button{transition:background .2s}
     bundleMarkup.set(container,html);
     if (!card) return;
     const next = document.getElementById(focused.id) || document.getElementById(card.id)
-      || container.children[index] || container.lastElementChild;
+      || container.children[index] || container.lastElementChild || pageTitle;
     next.tabIndex = next.matches("button") ? 0 : -1;
     next.focus({preventScroll:true});
     next.scrollIntoView({block:"nearest"});
