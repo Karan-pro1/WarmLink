@@ -6,12 +6,14 @@ Built by **Syntax Heist** for Winter Hacks 2026 · Blanket Run
 
 ## Try it in two minutes
 
-Use sample aliases only. The role selector simulates identities.
+Choose **Donor**, **Volunteer** or **Shelter desk** on the welcome screen. Volunteers then choose a demo name. Each name shows its active pickup count. These are simulated identities. Use sample aliases only.
+
+Each role has a three-step guide on first use in a tab. Use its shortcut to start a task or choose **Skip to dashboard**. Reopen the guide with **How it works** (the question mark on phones). Use **Switch role** to change roles without clearing the board, or **Continue as** to return to your current task.
 
 Use the sidebar on desktop or the bottom bar on mobile. Select the WarmLink logo to return to the current dashboard. Browser Back and Forward revisit the demo role and page for each navigation step.
 
 1. Choose **Donor** and open **Donate blankets**. Record 10 blankets at MP Nagar. The shortage falls from 15 to five. Save the receipt ID.
-2. Choose **Karan**. Under **Pickups**, claim one new bundle bearing that ID. Switch to **Vansh** and open **Pickups → All** to see the reservation.
+2. Choose **Volunteer → Karan**. Under **Pickups**, claim one new bundle bearing that ID. Switch to **Volunteer → Vansh** and open **Pickups → All** to see the reservation.
 3. Return to **Karan**, open **My pickups** (**Mine** on mobile) and select **Picked up**, then **Mark dropped off**. The five blankets remain reserved.
 4. Choose **Shelter desk** and open **Confirm deliveries** to confirm the bundle. Switch to **Donor → Donation receipts** to see five of ten delivered.
 5. Under **Shelter desk → Shelter requests**, set the highlighted shelter’s outstanding request to zero. Check the next destination. A request cannot drop below the quantity awaiting confirmation.
@@ -22,10 +24,10 @@ On the dashboard, click **Run dispatch test** to run two sequential claims and a
 
 ## Accessibility
 
-Open **Accessibility** in the header (the person icon on a phone) to choose 100%, 125% or 150% text, high contrast and reduced motion. Changes apply immediately and stay in this browser when storage is available. **Reset** inside Accessibility restores display defaults without clearing donations. WarmLink also respects your device’s reduced motion setting.
+Use browser zoom to resize text. WarmLink follows your device’s increased contrast and reduced motion preferences where supported.
 
 - Press Tab at the start of the page to reach **Skip to main content**. Press Enter to move to the current page heading.
-- On **Relief map**, choose **List view** to read all shelter temperatures, outstanding unassigned quantities and available blankets by collection point. Select **Map view** to return. Escape closes the full-screen map or the accessibility dialog.
+- On **Relief map**, choose **List view** to read all shelter temperatures, outstanding unassigned quantities and available blankets by collection point. Select **Map view** to return. Escape closes the full-screen map.
 - Pickup and confirmation buttons include the bundle number in their accessible name. When an action removes a button, focus stays with its card, a nearby card or the empty list message.
 
 ## Run the shared local version

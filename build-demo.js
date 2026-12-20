@@ -21,10 +21,18 @@ const adapter=`
 `
 const result=(html.slice(0,start)+adapter+html.slice(end))
 .replace('<script>',`<script>
-document.getElementById("welcome").hidden=false;const engine=import('./cedar_wasm.js').then(async lib=>{await lib.default();return [lib]})
+const engine=import('./cedar_wasm.js').then(async lib=>{await lib.default();return [lib]})
 `)
 .replace(/else statusBox.innerHTML=.*?;/,"else statusBox.textContent='Demo could not load. Serve over HTTP and allow session storage. '+err.message;")
-.replace('</header>',`</header><div class="line" id="demoBanner"><small>Browser demo · Data stays in this tab · Use sample aliases</small><button onclick="sessionStorage.removeItem('warmlink-6');location.reload()">Reset demo</button></div>`)
+.replace('</header>',`</header><div class="line" id="demoBanner"><small>Browser demo · Data stays in this tab · Use sample aliases</small><button id="resetDemo">Reset demo</button></div>`)
+.replace('</script>',`
+  document.getElementById("resetDemo").onclick = () => {
+    sessionStorage.removeItem("warmlink-6");
+    for (const group of Object.keys(menus)) sessionStorage.removeItem("warmlink-guide-"+group);
+    history.replaceState(null,"","#/welcome");
+    location.reload();
+  };
+</script>`)
 .replace('Local demo with','Browser demo with')
 fs.mkdirSync('docs',{recursive:true})
 fs.writeFileSync('docs/index.html',result)

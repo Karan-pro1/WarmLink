@@ -295,8 +295,8 @@ button{transition:background .2s}
   #runs,#ledger,#handoffs {overflow-wrap:anywhere}
   #work h2,#requests h2 {margin:22px 0 14px}
   #plot {height:clamp(320px,50vh,580px)}
-  #quick svg {display:none}
-  #quick span,header label span {display:inline;color:inherit;font-size:inherit}
+  #quick svg {width:21px}
+  #quick span,#switchRole span {display:inline;color:inherit;font-size:inherit;margin:0}
   .secondary {color:#17594d;background:#edf4ef;border:1px solid #d6e6de}
   .secondary:hover {background:#deede7}
   button:disabled,button[aria-disabled=true] {opacity:.65;cursor:default}
@@ -360,7 +360,7 @@ button{transition:background .2s}
     #stats>div {padding-left:10px}
     #stats strong {font-size:1.625rem}
     #next,#priority,#giving,#inbox,#atlas,#impact {margin-top:12px;padding:16px}
-    #next .action,#handoffs button,#runs button,#welcome button {width:100%;justify-content:center}
+    #next .action,#handoffs button,#runs button {width:100%;justify-content:center}
     #work h2,#requests h2,#giving h2,#inbox h2,#atlas h2 {display:none}
     #work,#sites,#filters {margin-top:12px}
     #sites article {margin:0}
@@ -386,20 +386,12 @@ button{transition:background .2s}
     #plot {height:clamp(250px,43dvh,430px)}
     #suggestion {margin:6px 0}
     #atlas {padding:12px}
-    #welcome {margin:12px 0!important}
-    #welcome h1 {margin-bottom:8px}
-    #welcome p {margin:8px 0 14px}
     footer {line-height:1.5}
   }
   @media(max-width:560px) {
     .brand {font-size:1.1875rem;gap:5px;min-height:46px}
     .brand svg {width:30px}
-    #quick {padding:0;width:44px;display:grid;place-items:center}
-    header {display:grid;grid-template-columns:auto 44px 44px minmax(0,1fr)}
-    header label {justify-self:end;max-width:100%}
-    #quick svg {display:block;width:23px}
-    #quick span,header label span,.wide-only {display:none}
-    #role {padding:6px;max-width:100%}
+    .wide-only {display:none}
     #chart,#gift {grid-template-columns:1fr}
     #stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     #stats>div {display:flex;flex-wrap:wrap;align-items:center;gap:6px;line-height:1.15;
@@ -423,7 +415,6 @@ button{transition:background .2s}
     header {gap:4px}
     .brand {font-size:1rem;gap:3px}
     .brand svg {width:25px}
-    #role {padding-inline:3px}
     #gift {gap:8px}
     #giving {padding:12px}
     #giving p {font-size:0.875rem;margin-bottom:8px}
@@ -437,9 +428,6 @@ button{transition:background .2s}
     #menu svg {display:none}
     #mapDialog #detail {display:none}
   }
-  /* Accessibility controls and readable layouts at larger text sizes */
-  html[data-size="large"] {font-size:125%}
-  html[data-size="largest"] {font-size:150%}
   body {overflow-wrap:anywhere}
   input,select,header button,.secondary {border-color:#718680}
   button,select {min-height:44px}
@@ -447,21 +435,7 @@ button{transition:background .2s}
   #pageTitle:focus-visible {outline:2px solid white;box-shadow:none}
   #menu a[aria-current] {text-decoration:underline;text-underline-offset:4px}
   #filters button[aria-pressed=true] {text-decoration:underline;text-underline-offset:3px}
-  #access {display:flex;align-items:center;gap:8px;justify-content:center}
-  #access svg {width:23px;height:23px}
-  #access span,.brand span {display:inline;color:inherit;font:inherit;margin:0}
-  #settings {color:inherit;border:none;border-radius:18px;padding:22px;
-    width:min(92vw,26rem);max-height:90dvh;overflow:auto}
-  #settings::backdrop {background:#051f1b99}
-  html:has(#settings[open]) {overflow:hidden}
-  #settings h2 {margin:0 0 12px}
-  #settings label {display:flex;align-items:center;gap:12px;min-height:50px;
-    padding:8px 0;font-size:1rem;flex-wrap:wrap}
-  #settings select {max-width:100%;font-size:1rem}
-  #settings input {margin:0;width:24px;height:24px;min-height:24px;accent-color:#17594d}
-  #settings p {font-size:.9375rem;line-height:1.5}
-  #settings .line {margin-top:18px}
-  #settings button {flex:1}
+  .brand span {display:inline;color:inherit;font:inherit;margin:0}
   .field-error,#actionError {color:#8c231a;font-size:.9375rem;font-weight:650}
   .field-error:empty,#actionError:empty {display:none}
   #actionError {border:2px solid currentColor;padding:14px;background:white;border-radius:10px;margin-top:12px}
@@ -471,9 +445,6 @@ button{transition:background .2s}
   #menu a {overflow-wrap:normal}
   #menu a svg {flex:none}
   #menu a,#filters button {hyphens:auto}
-  html[data-size] #menu a {flex-wrap:wrap}
-  html[data-size] #shell {grid-template-columns:minmax(215px,11.5rem) minmax(0,1fr)}
-  html[data-size] #mapBody .leaflet-popup-content {max-width:54vw;overflow-wrap:anywhere}
   #gift .amount {flex:1;min-width:min(100%,12rem)}
   #gift .alias {flex:1;min-width:min(100%,10rem)}
   #gift .stepper button {padding-inline:8px}
@@ -493,115 +464,216 @@ button{transition:background .2s}
     html {scroll-padding-bottom:calc(var(--nav-height,84px) + 16px)}
     body {padding-bottom:calc(var(--nav-height,84px) + 12px)}
     #msg {bottom:calc(var(--nav-height,84px) + 8px)}
-    #access {padding:0;width:44px}
-    #access span {display:none}
     #filters {grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr))}
     #gift .amount {min-width:0}
     #gift {grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
     #menu a {font-size:.75rem}
     .map-buttons button {min-width:min(100%,7rem)}
-    html[data-size] #mapKey summary,html[data-size] #impact summary {line-height:1.45;padding-block:8px}
   }
   @media(max-width:560px) {
-    #access {min-width:44px}
     #gift {grid-template-columns:minmax(0,1fr)}
-    html[data-size] .brand span {display:none}
-    html[data-size] #menu {flex-wrap:wrap}
-    html[data-size] #menu a {flex:1 1 5.25em;flex-direction:row;min-height:44px;padding:6px 2px}
-    html[data-size] #menu svg {display:none}
-    html[data-size] .bundle-actions {grid-template-columns:1fr}
-    html[data-size] #stats>div {flex-direction:column;align-items:start}
-    html[data-size] .request-controls {flex-wrap:wrap}
-    html[data-size] .request-controls input {min-width:5rem}
   }
-  @media(max-width:400px) {
-    .brand span {display:none}
-    .brand {width:44px;justify-content:center}
-    .brand svg {width:36px}
-    html[data-size] header {grid-template-columns:1fr 44px 44px}
-    html[data-size] header label {grid-column:1/-1;display:flex;align-items:center;gap:6px;width:100%}
-    html[data-size] header label span {display:inline;flex-shrink:0}
-    html[data-size] #role {flex:1;min-width:0}
-    html[data-size] .brand {width:auto;justify-content:flex-start}
-    html[data-size] .brand span {display:inline}
-    html[data-size] .brand svg {width:25px}
+  @media(prefers-contrast: more) {
+    body,#mapDialog {color:#000;background:#fff}
+    :is(article, #next, #impact, #giving, #inbox, #atlas, #menu, input, select,button,.action) {
+      border:2px solid #000;box-shadow:none}
+    section,#msg {background:black;color:white}
+    section:after {display:none}
+    section small,#stats>div {color:white}
+    :is(span,footer,#menu small,#ledger b,#priority,#priority span) {color:inherit}
+    :is(#priority,.tag) {background:#fff5a8;color:black;border:2px solid black}
+    #menu a,#filters button,.secondary,header button {color:black;background:white}
+    button:not(.secondary),.action,#menu a[aria-current],
+    #filters button[aria-pressed=true] {background:black;color:white}
+    section button {border-color:white}
+    .track {outline:1px solid black;background:white}
+    .track i {background:black}
+    .track u {background:repeating-linear-gradient(45deg,black 0 2px,white 2px 5px)}
+    #colorKey {display:none}
+    :focus-visible {outline:3px solid #0044ff;box-shadow:0 0 0 3px #ffea00}
   }
-  @media(max-height:480px) {
-    html[data-size] #menu {position:static;max-height:none}
-    html[data-size] body {padding-bottom:12px}
-    html[data-size] #msg {bottom:12px}
+  @media(prefers-reduced-motion: reduce) {
+    *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
   }
-  .contrast body,.contrast #settings,.contrast #mapDialog {color:#000;background:#fff}
-  .contrast :is(article, #next, #impact, #giving, #inbox, #atlas, #menu, #settings, input, select,button,.action) {
-    border:2px solid #000;box-shadow:none}
-  .contrast section,.contrast #msg {background:black;color:white}
-  .contrast section:after {display:none}
-  .contrast section small,.contrast #stats>div {color:white}
-  .contrast :is(span,footer,#menu small,#ledger b,#priority,#priority span) {color:inherit}
-  .contrast :is(#priority,.tag) {background:#fff5a8;color:black;border:2px solid black}
-  .contrast #menu a,.contrast #filters button,.contrast .secondary,.contrast header button {color:black;background:white}
-  .contrast button:not(.secondary),.contrast .action,.contrast #menu a[aria-current],
-  .contrast #filters button[aria-pressed=true] {background:black;color:white}
-  .contrast section button {border-color:white}
-  .contrast .track {outline:1px solid black;background:white}
-  .contrast .track i {background:black}
-  .contrast .track u {background:repeating-linear-gradient(45deg,black 0 2px,white 2px 5px)}
-  .contrast #colorKey {display:none}
-  .contrast :focus-visible {outline:3px solid #0044ff;box-shadow:0 0 0 3px #ffea00}
-  .quiet *,.quiet *::before,.quiet *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
   @media(forced-colors:active) {
     #menu [aria-current],#filters [aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
     #plot .pin {border:2px solid ButtonText}
+  }
+  /* Role selection */
+  body.choosing {padding-bottom:0}
+  .choosing #demoBanner,.choosing #switchRole {display:none}
+  #quick,#switchRole {display:flex;align-items:center;gap:8px;padding:10px 14px}
+  #quick {border:none;background:none}
+  #quick:hover {text-decoration:underline}
+  #switchRole svg {width:18px;flex:none}
+  #switchRole #activeRole {padding-right:9px;border-right:1px solid #9db6ad}
+  .choosing header, #welcome,.choosing footer {max-width:1110px;margin-inline:auto}
+  .choosing header {padding-block:clamp(16px,3.5vh,36px)}
+  #intro {display:flex;align-items:center;position:relative;isolation:isolate;
+    min-height:clamp(250px,26vw,310px);background:#103f39;color:white;overflow:hidden;border-radius:22px}
+  #introCopy {position:relative;padding:clamp(24px,4.2vw,54px);width:59%}
+  #introCopy h1 {font-size:clamp(2.4rem,4.35vw,3.7rem);line-height:1.04;letter-spacing:-.045em;
+    text-wrap:balance;margin:0 0 16px}
+  #introCopy h1:focus-visible {outline:2px solid white;box-shadow:none}
+  #introCopy p {color:#d6ece3;line-height:1.55;font-size:1.0625rem;max-width:39ch;margin:0}
+  #blankets {position:absolute;height:100%;width:53%;right:0;bottom:0;z-index:-1}
+  #welcome .chooser {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
+  #welcome .choice {background:white;color:#143f37;text-align:left;border-radius:16px;
+    padding:clamp(18px,2vw,28px);border:1px solid #cfddd6;display:grid;
+    grid-template-columns:1fr auto;align-content:start;align-items:center;gap:10px 14px}
+  #welcome .choice:hover,#welcome .choice:focus-visible {border-color:#176555;box-shadow:0 0 0 1px #176555;background:#f7fffb}
+  .choice .art {width:62px;height:62px;grid-column:1/-1;margin-bottom:6px}
+  .choice b {font-size:1.4rem;letter-spacing:-.035em}
+  .choice span {grid-column:1/-1;color:#49645d;font-size:1rem;line-height:1.5;font-weight:450;margin:0}
+  .choice::after {content:"";width:9px;height:9px;border-top:2px solid;border-right:2px solid;
+    transform:rotate(45deg);grid-column:2;grid-row:2;margin-right:5px;color:#176555}
+  #welcome #volunteers {grid-template-columns:repeat(4,minmax(0,1fr))}
+  #volunteers .choice::after {grid-row:1}
+  #roleNote {text-align:center;color:#48645d;font-size:.9375rem;line-height:1.6}
+  #returnChoice {background:none;color:#15594d;padding:8px 0;margin-top:10px;text-decoration:underline}
+  .choosing footer {text-align:center;border-top:1px solid #d8e3dc;margin-top:28px}
+  #guide {width:min(92vw,31rem);max-height:90dvh;overflow:auto;padding:clamp(20px,4vw,32px);
+    background:white;color:#153933;border:none;border-radius:20px}
+  #guide::backdrop {background:#052b27a8}
+  html:has(#guide[open]) {overflow:hidden}
+  #guide h2 {font-size:1.6rem;margin:0;letter-spacing:-.03em}
+  #guide ol {padding-left:1.55rem;line-height:1.5;margin:20px 0 26px}
+  #guide li {padding-left:6px;margin-bottom:14px}
+  #guide li::marker {font-weight:750;color:#176555}
+  #guide .line {justify-content:flex-end}
+  @media(max-width:850px) {
+    #welcome .chooser {gap:12px}
+    #welcome #volunteers {grid-template-columns:1fr 1fr}
+    #introCopy {width:62%;padding:26px}
+    #blankets {width:47%}
+    .choice b {font-size:1.2rem}
+  }
+  @media(max-width:680px) {
+    #welcome #roles {grid-template-columns:1fr;margin:12px 0;gap:10px}
+    #welcome .choice {padding:15px;gap:3px 12px}
+    #welcome #roles .choice {grid-template-columns:auto 1fr auto}
+    #roles .choice .art {width:48px;height:48px;grid-area:1/1/3/2;margin:0}
+    #roles .choice span {grid-area:2/2}
+    #roles .choice::after {grid-area:1/3/3/4}
+    .choice span {font-size:.9375rem;line-height:1.4}
+    #intro {min-height:0;border-radius:16px}
+    #introCopy {width:100%;padding:22px 20px 26px}
+    #introCopy h1 {font-size:clamp(1.65rem,6.6vw,2.3rem);text-wrap:initial;margin-bottom:10px}
+    #introCopy p {font-size:.95rem;max-width:62%}
+    #blankets {width:45%;height:auto}
+    .choosing header {padding-block:10px}
+    #quick {padding:8px}
+    #switchRole {font-size:.85rem;padding:8px;gap:6px}
+    #switchRole svg {display:none}
+    #switchRole #activeRole {padding-right:6px}
+    body:not(.choosing) #quick span {display:none}
+    body:not(.choosing) #quick {width:44px;justify-content:center}
+    #welcome #volunteers {gap:10px;margin:12px 0}
+    #roleNote {font-size:.875rem}
+    #guide .line button {width:100%}
+  }
+  @media(max-width:410px) {
+    .choosing #quick {font-size:.8125rem;gap:4px;padding-inline:0}
+    #welcome .choice {padding:12px}
+    #roles .choice .art {width:40px;height:40px}
+    #introCopy {padding:18px 16px}
+    #introCopy p {font-size:.9rem}
+    body:not(.choosing) .brand span {display:none}
+    body:not(.choosing) .brand {min-width:32px}
+    #switchRole {padding-inline:6px;font-size:.8125rem}
+    #activeRole {max-width:9rem}
   }
 </style><link
   rel="stylesheet"
   href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 />
-<a class="skip" href="#pageTitle" onclick="event.preventDefault();document.getElementById('pageTitle').focus()">Skip to main content</a>
-<div id="welcome" hidden style="margin:24px 0">
-<section><small>SYNTAX HEIST　 /　 WINTER HACKS 2026</small>
-<h1>Where should the next five blankets go?</h1>
-<p style="max-width:620px;line-height:1.6">Follow one bundle across Bhopal. Register a donation, claim a pickup and let the shelter confirm it arrived.</p>
-<div class="line" style="justify-content:flex-start"><button style="background:#ffd3a1;color:#163c36" onclick="enterDemo('Donor')">Register a donation →</button>
-<button onclick="enterDemo('Karan')">Volunteer dispatch</button><button onclick="enterDemo('Desk')">Shelter desk</button></div>
-</section></div><header>
+<body class="choosing">
+<a class="skip" href="#introTitle" onclick="event.preventDefault();document.querySelector(this.hash).focus()">Skip to main content</a>
+<header>
   <a class="brand" href="#/dashboard" aria-label="WarmLink dashboard"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg><span>WarmLink</span></a>
-  <button id="quick" aria-controls="welcome" aria-expanded="false" aria-label="Quick start" title="Quick start">
+  <button id="quick" aria-haspopup="dialog" aria-label="How it works" title="How it works">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.1"/></svg>
-    <span>Quick start</span>
+    <span>How it works</span>
   </button>
-  <button id="access" aria-label="Accessibility" aria-haspopup="dialog" title="Accessibility">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M3 8l9 2 9-2M12 10v4m-5 8 5-8 5 8"/></svg>
-    <span>Accessibility</span>
+  <button id="switchRole" title="Switch role">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4"/></svg>
+    <span id="activeRole"></span>Switch role
   </button>
-  <label><span>Demo role &nbsp;</span>
-    <select id="role" aria-label="Demo role">
-      <option>Karan</option>
-      <option>Vansh</option>
-      <option>Dhruv</option>
-      <option>Satyam</option>
-      <option value="Donor">Donor</option><option value="Desk">Shelter desk</option>
-    </select></label
-  >
 </header>
-<dialog id="settings" aria-labelledby="settingsTitle">
-  <h2 id="settingsTitle">Accessibility</h2>
-  <form method="dialog" id="preferences">
-    <label>Text size
-      <select id="textSize" autofocus>
-        <option value="">100%</option>
-        <option value="large">125%</option>
-        <option value="largest">150%</option>
-      </select>
-    </label>
-    <label><input id="contrast" type="checkbox"> High contrast</label>
-    <label><input id="motion" type="checkbox"> Reduce motion</label>
-    <p>Your device’s reduced motion setting also applies.</p>
-    <p id="saveNotice" role="status">Changes apply immediately.</p>
-    <div class="line"><button type="button" id="restore" class="secondary">Reset</button><button>Done</button></div>
-  </form>
+<main id="welcome">
+  <div id="intro">
+    <div id="introCopy">
+      <h1 id="introTitle" tabindex="-1">How would you like to help?</h1>
+      <p id="introText">Get blankets to shelters in Bhopal. Choose a role to get started.</p>
+    </div>
+    <svg id="blankets" viewBox="0 0 560 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+      <!-- The lake, skyline and folded blankets -->
+      <defs>
+        <pattern id="weave" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 10 2l10 9 10-9 10 9m-40 9 10-9 10 9 10-9 10 9" stroke="#ffe4b3" fill="none" stroke-width="3"/></pattern>
+        <pattern id="stitch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h6" stroke="#e4efd7" stroke-width="3" stroke-linecap="round"/></pattern>
+      </defs>
+      <circle cx="375" cy="121" r="88" fill="#ffc37e"/>
+      <path d="M35 204Q133 144 209 167T390 134Q460 99 560 120V300H35Z" fill="#34796c"/>
+      <path fill="#20594f" d="M270 182v-33h31v-9h22v-10h15v-17h10v15h19V90h-2l6-12 6 12h-2v36h8v-15q-4-14 18-26 22 12 18 26v15h9V90h-2l6-12 6 12h-2v44h10v-26h12v14h21v-20h37v18h44v66Z"/>
+      <path d="M401 78v10m-18 24h36m-47-39v8m60-8v8" stroke="#20594f" stroke-width="3"/>
+      <path d="M62 174h498v126H20Z" fill="#478e7f"/>
+      <path d="M372 186h62m-38 9h57m-13 12h52m-43 33h69m-117 23h65m47-80h32" stroke="#f6d594" stroke-width="4" stroke-linecap="round"/>
+      <path d="M168 65q12-4 19 6 5-13 17-14m12-16q8-4 15 3 4-9 13-10m-25 47q8-2 13 5 4-8 13-9" stroke="#d1e5d8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M0 300q92-40 240-36l320 11v25Z" fill="#0b322f"/>
+      <g transform="translate(47 6) rotate(-4 214 210)">
+        <rect x="18" y="218" width="343" height="67" rx="30" fill="#88c9ae"/>
+        <path d="M338 268H54q-20 0-20-16t20-16h278" fill="none" stroke="#236255" stroke-width="7" stroke-linecap="round"/>
+        <path d="M100 218h80v67h-80z" fill="#186254"/><path d="M109 218v67m59-67v67" stroke="#dff4d6" stroke-width="5"/>
+        <path d="M140 221v60" stroke="#86c5a7" stroke-width="18" stroke-dasharray="4 6"/>
+      </g>
+      <g transform="rotate(3 260 184)">
+        <rect x="82" y="160" width="340" height="68" rx="29" fill="#ffdda5"/>
+        <path d="M105 179h281q17 0 17 15t-17 15H108" fill="none" stroke="#c78151" stroke-width="7" stroke-linecap="round"/>
+        <path d="M265 160h75v68h-75Z" fill="#ad4833"/><path d="M278 160v68m49-68v68" stroke="#f9be82" stroke-width="6"/>
+      </g>
+      <g transform="rotate(-5 225 125)">
+        <rect x="115" y="96" width="279" height="73" rx="32" fill="#e9764d"/>
+        <path d="M366 115H153q-21 0-21 17t21 17h210" fill="none" stroke="#933f31" stroke-width="8" stroke-linecap="round"/>
+        <path d="M174 96h115v96q-63 9-115-2Z" fill="#c35235"/>
+        <path d="M174 116h115v45H174Z" fill="url(#weave)"/>
+        <path d="M174 98h115v12H174Zm0 72h115v12H174Z" fill="url(#stitch)"/>
+        <path d="M180 188v15m14-13v16m14-14v15m14-15v16m14-15v15m14-15v16m14-17v15m14-16v15" stroke="#ffbe80" stroke-width="6" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+  <button id="returnChoice" hidden></button>
+  <div id="roles" class="chooser">
+    <button class="choice" data-user="Donor">
+      <svg class="art" viewBox="0 0 64 64" fill="none" stroke="#853d27" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true">
+        <path d="M33 34 20 21C10 9 25 1 33 12 41 1 56 9 46 21Z" fill="#ff9a72"/>
+        <path d="M6 40h12q6-9 15-5l9 3q5 3 0 7l12-6q8-2 6 5L39 57q-5 2-10 0l-12-5H6Z" fill="#ffe2b6"/><path d="M31 45h11M6 38h10v17H6Z" fill="#ee9663"/>
+      </svg>
+      <b>Donor</b><span>Record a blanket donation and track its delivery.</span>
+    </button>
+    <button class="choice" id="chooseVolunteer">
+      <svg class="art" viewBox="0 0 64 64" stroke="#174f46" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">
+        <path d="M5 15h33v32H5Z" fill="#8acbb6"/><path d="M38 24h11l10 13v10H38Z" fill="#ffd093"/><path d="M43 29h9l6 9H43Z" fill="#fff"/>
+        <path d="M15 29h13m-6-6v12" stroke-width="4"/><g fill="#fff"><circle cx="16" cy="48" r="6"/><circle cx="48" cy="48" r="6"/></g>
+      </svg>
+      <b>Volunteer</b><span>Pick up bundles and deliver them to a shelter.</span>
+    </button>
+    <button class="choice" data-user="Desk">
+      <svg class="art" viewBox="0 0 64 64" stroke="#574225" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M10 26 32 10l22 16v29H10Z" fill="#ffda95"/><path d="M4 26 32 5l28 21-5 6L32 14 9 32Z" fill="#e99653"/>
+        <path d="M24 55V38h16v17" fill="#fff"/><path d="M32 22v10m-5-5h10M5 55h54"/>
+      </svg>
+      <b>Shelter desk</b><span>Update blanket requests and confirm deliveries.</span>
+    </button>
+  </div>
+  <div id="volunteers" class="chooser" hidden></div>
+  <p id="roleNote">This is a demo. Switch roles at any time to follow a bundle from donation to delivery.</p>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <h2 id="guideTitle"></h2>
+  <ol id="guideSteps"></ol>
+  <div class="line"><button class="secondary" id="skipGuide"></button><button id="startTask"></button></div>
 </dialog>
-<div id="shell">
+<div id="shell" hidden>
 <nav id="menu" aria-label="Main navigation"></nav>
 <main>
 <section>
@@ -694,46 +766,10 @@ button{transition:background .2s}
 <div role="status" id="msg"></div>
 <script>
   let state, timer, cityMap;
-  const preferences = document.getElementById("preferences");
-  const settings = document.getElementById("settings");
-  const textSize = document.getElementById("textSize");
-  const contrast = document.getElementById("contrast");
-  const motion = document.getElementById("motion");
   const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const storageKey = "warmlink-accessibility";
-  function applyPreferences() {
-    const root = document.documentElement;
-    if (textSize.value) root.dataset.size = textSize.value;
-    else delete root.dataset.size;
-    root.classList.toggle("contrast",contrast.checked);
-    root.classList.toggle("quiet",motion.checked || systemMotion.matches);
-    if (cityMap) cityMap.options.inertia = !root.classList.contains("quiet");
-  }
-  function savePreferences() {
-    applyPreferences();
-    try {
-      localStorage.setItem(storageKey,JSON.stringify({
-        size:textSize.value,contrast:contrast.checked,motion:motion.checked
-      }));
-      saveNotice.textContent = "Preferences saved in this browser.";
-    } catch {
-      saveNotice.textContent = "Preferences apply until you reload this page.";
-    }
-  }
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-    if (["large","largest"].includes(saved.size)) textSize.value = saved.size;
-    contrast.checked = saved.contrast === true;
-    motion.checked = saved.motion === true;
-  } catch { /* In private browsing, the controls can still work without storage. */ }
-  applyPreferences();
-  systemMotion.onchange = applyPreferences;
-  preferences.onchange = savePreferences;
-  restore.onclick = () => {
-    preferences.reset();
-    savePreferences();
+  systemMotion.onchange = () => {
+    if (cityMap) cityMap.options.inertia = !systemMotion.matches;
   };
-  access.onclick = () => settings.showModal();
 
   function showFieldError(input) {
     const error = document.getElementById(input.id+"Error");
@@ -838,7 +874,7 @@ button{transition:background .2s}
       : "Unexpected policy result. Check the dispatch rules.";
   }
   function act(action, id, site, need) {
-    sync({ action, id, site, user: role.value, need });
+    sync({ action, id, site, user: currentUser, need });
   }
 
   const welcome = document.getElementById("welcome");
@@ -908,45 +944,168 @@ button{transition:background .2s}
     }
   }
   compact.onchange = updateMenuLabels;
-  function setWelcome(open) {
-    welcome.hidden = !open;
-    quick.setAttribute("aria-expanded",open);
-    if (open) {
-      window.scrollTo(0,0);
-      welcome.querySelector("button").focus({preventScroll:true});
+  const volunteerNames = ["Karan","Vansh","Dhruv","Satyam"];
+  const demoUsers = [...volunteerNames,"Donor","Desk"];
+  const guides = {
+    overview: {
+      title:"How WarmLink works",
+      steps:[
+        "A donor records blankets at a collection point. Each bundle contains five blankets.",
+        "A volunteer claims a bundle and takes it to a shelter with an open request.",
+        "The shelter confirms receipt. Only then does the delivery count toward the donor’s total."
+      ]
+    },
+    Donor: {
+      title:"Your first donation",
+      steps:[
+        "Drop blankets at a collection point before recording them here.",
+        "Enter a sample alias, choose the location and record 5 to 50 blankets in multiples of five.",
+        "Save the receipt ID. Open Donation receipts to see when a shelter confirms delivery."
+      ],
+      action:"Record a donation", path:"donate"
+    },
+    Volunteer: {
+      title:"Your first pickup",
+      steps:[
+        "Choose an available bundle and check the suggested shelter before claiming it.",
+        "Open My pickups and select Picked up once you have the blankets. If the destination closes, follow the redirect prompt.",
+        "Select Mark dropped off at the shelter. The shelter desk confirms receipt."
+      ],
+      action:"Find a pickup", path:"pickups/available"
+    },
+    Desk: {
+      title:"At the shelter desk",
+      steps:[
+        "Open Shelter requests and enter the number of blankets still needed, including pending deliveries.",
+        "Open Confirm deliveries when a volunteer arrives. Check the bundle number and shelter.",
+        "Confirm only after receiving the blankets. Each confirmation reduces the request by five."
+      ],
+      action:"Manage requests", path:"shelters"
+    }
+  };
+  let currentUser = null;
+  const groupFor = user => volunteerNames.includes(user) ? "Volunteer" : user;
+  const displayName = user => user === "Desk" ? "Shelter desk" : user;
+  const guide = document.getElementById("guide");
+  const shell = document.getElementById("shell");
+  const brand = document.querySelector(".brand");
+  const skipLink = document.querySelector(".skip");
+  const volunteers = document.getElementById("volunteers");
+  const seen = new Set();
+  function openGuide(group,firstVisit=false) {
+    const content = guides[group];
+    guideTitle.textContent = content.title;
+    guideSteps.replaceChildren(...content.steps.map(text=>{
+      const step = document.createElement("li");
+      step.textContent = text;
+      return step;
+    }));
+    skipGuide.hidden = !content.path;
+    skipGuide.textContent = firstVisit ? "Skip to dashboard" : "Close";
+    startTask.textContent = content.action || "Choose a role";
+    startTask.onclick = () => {
+      guide.close();
+      if (content.path) navigate(content.path);
+      else if (view === "volunteers") navigate("welcome");
+      else roles.querySelector("button").focus();
+    };
+    guide.showModal();
+  }
+  quick.onclick = () => openGuide(welcome.hidden ? groupFor(currentUser) : "overview");
+  skipGuide.onclick = () => guide.close();
+  function openChooser(path,resume) {
+    history.pushState({user:currentUser,resume,fromRoles:path==="volunteers"},"","#/"+path);
+    showPage();
+  }
+  switchRole.onclick = () => openChooser("welcome",location.hash.slice(2));
+  chooseVolunteer.onclick = () => openChooser("volunteers",history.state?.resume);
+  volunteers.innerHTML = volunteerNames.map(name=>
+    `<button class="choice" data-user="${name}"><b>${name}</b><span>Demo volunteer</span></button>`
+  ).join("");
+  function refreshVolunteers() {
+    if (!state) return;
+    for (const button of volunteers.children) {
+      const active = state.runs.filter(r=>r.owner===button.dataset.user && !r.done).length;
+      button.querySelector("span").textContent = active === 0 ? "No active pickups"
+        : active === 1 ? "1 active pickup" : active+" active pickups";
     }
   }
-  quick.onclick = () => setWelcome(welcome.hidden);
-  function enterDemo(user) {
-    role.value = user;
-    const start = user === "Donor" ? "donate" : user === "Desk" ? "handoffs" : "pickups";
-    navigate(start);
+  welcome.addEventListener("click",event=>{
+    const choice = event.target.closest("button[data-user]");
+    if (!choice) return;
+    currentUser = choice.dataset.user;
+    filter = "all";
+    history.pushState({user:currentUser},"","#/dashboard");
+    showPage();
+    const group = groupFor(currentUser);
+    const key = "warmlink-guide-"+group;
+    try { if (sessionStorage.getItem(key)) seen.add(group); } catch {}
+    if (!seen.has(group)) {
+      openGuide(group,true);
+      seen.add(group);
+      try { sessionStorage.setItem(key,"seen"); } catch {}
+    }
+  });
+  function showChooser(path,initial) {
+    const pickingName = path === "volunteers";
+    view = pickingName ? "volunteers" : "welcome";
+    const resume = history.state?.resume || null;
+    const fromRoles = pickingName && history.state?.fromRoles === true;
+    history.replaceState({user:currentUser,resume,fromRoles},"","#/"+view);
+    roles.hidden = pickingName;
+    volunteers.hidden = !pickingName;
+    introTitle.textContent = pickingName ? "Choose a volunteer" : "How would you like to help?";
+    introText.textContent = pickingName
+      ? "Choose a demo name. Return with the same name to manage your pickups."
+      : "Get blankets to shelters in Bhopal. Choose a role to get started.";
+    returnChoice.hidden = !pickingName && !currentUser;
+    returnChoice.textContent = pickingName ? "Back to roles" : "Continue as "+displayName(currentUser);
+    returnChoice.onclick = () => {
+      if (!pickingName) navigate(resume || "dashboard");
+      else if (fromRoles) history.back();
+      else navigate("welcome");
+    };
+    refreshVolunteers();
+    document.title = (pickingName ? "Choose a volunteer" : "Welcome")+" · WarmLink";
+    if (!initial) {
+      window.scrollTo(0,0);
+      introTitle.focus({preventScroll:true});
+    }
   }
   function navigate(path) {
     if (location.hash === "#/"+path) showPage();
     else location.hash = "/"+path;
   }
-  role.onchange = () => navigate("dashboard");
   filters.onclick = event => {
     const key = event.target.dataset.filter;
     if (key) navigate(key === "all" ? "pickups" : "pickups/"+key);
   };
   function showPage(initial = false) {
     if (mapDialog.open) mapDialog.close();
+    if (guide.open) guide.close();
     if (!initial) {
       clearTimeout(timer);
       msg.textContent = "";
       actionError.textContent = "";
     }
-    const group = role.value === "Desk" || role.value === "Donor" ? role.value : "Volunteer";
-    const items = menus[group];
     const path = location.hash.slice(2);
+    const choosing = !currentUser || path === "welcome" || path === "volunteers";
+    document.body.classList.toggle("choosing",choosing);
+    welcome.hidden = !choosing;
+    shell.hidden = choosing;
+    skipLink.hash = choosing ? "introTitle" : "pageTitle";
+    brand.hash = choosing ? "/welcome" : "/dashboard";
+    brand.setAttribute("aria-label",choosing ? "WarmLink home" : "WarmLink dashboard");
+    if (choosing) return showChooser(path,initial);
+    activeRole.textContent = displayName(currentUser);
+    const group = groupFor(currentUser);
+    const items = menus[group];
     const filtered = /^pickups\/(available|delivered)$/.exec(path);
     const requested = filtered ? "pickups" : path;
     view = items.includes(requested) ? requested : "dashboard";
     if (view === "pickups") filter = filtered?.[1] || "all";
     const current = view === "pickups" ? path : view;
-    history.replaceState({user:role.value}, "", "#/"+current);
+    history.replaceState({user:currentUser}, "", "#/"+current);
     if (menu.dataset.group !== group) {
       menu.dataset.group = group;
       menu.innerHTML = `<small>${group === "Desk" ? "Shelter desk" : group}</small>` +
@@ -972,8 +1131,6 @@ button{transition:background .2s}
       ? {Volunteer:"Blanket dispatch",Donor:"Donation desk",Desk:"Shelter coordination"}[group]
       : pages[view][0];
     document.title = pageTitle.textContent + " · WarmLink";
-    if (!initial || current !== "dashboard") setWelcome(false);
-    quick.setAttribute("aria-expanded",!welcome.hidden);
     render();
     if (!initial && (filters.hidden || !filters.contains(document.activeElement))) {
       window.scrollTo(0,0);
@@ -981,8 +1138,9 @@ button{transition:background .2s}
     }
   }
   function restorePage(initial) {
-    const user = history.state?.user;
-    if ([...role.options].some(option => option.value === user)) role.value = user;
+    if (history.state && Object.hasOwn(history.state,"user")) {
+      currentUser = demoUsers.includes(history.state.user) ? history.state.user : null;
+    }
     showPage(initial);
   }
   window.addEventListener("hashchange", () => restorePage(false));
@@ -1014,12 +1172,13 @@ button{transition:background .2s}
     if(!state||submitGift.hasAttribute("aria-disabled"))return;
     submitGift.setAttribute("aria-disabled","true");
     token??=crypto.randomUUID();
-    try{await sync({action:"donate",user:role.value,site:0,id:Number(place.value),need:Number(quantity.value),alias:nickname.value.trim(),receipt:token})}
+    try{await sync({action:"donate",user:currentUser,site:0,id:Number(place.value),need:Number(quantity.value),alias:nickname.value.trim(),receipt:token})}
     finally{submitGift.removeAttribute("aria-disabled")}
   };
   function render() {
     if(!state)return;
-    const user = role.value,
+    if (!welcome.hidden) return refreshVolunteers();
+    const user = currentUser,
       desk = user === "Desk",
       list = state.runs;
     const needs = state.sites
@@ -1262,7 +1421,7 @@ button{transition:background .2s}
       plot.classList.remove("location-list");
       plot.replaceChildren();
       cityMap = L.map(plot, { scrollWheelZoom:false, zoomAnimation:false, fadeAnimation:false,
-        markerZoomAnimation:false, inertia:!document.documentElement.classList.contains("quiet") }).fitBounds(
+        markerZoomAnimation:false, inertia:!systemMotion.matches }).fitBounds(
         pins.map((x) => x.p),
         { padding: [24, 24] },
       );
