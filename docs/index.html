@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><meta charset="utf-8" /><meta
   name="viewport"
-  content="width=device-width,initial-scale=1"
+  content="width=device-width,initial-scale=1,viewport-fit=cover"
 /><title>WarmLink • Winter dispatch</title>
 <style>
   * {
@@ -12,7 +12,7 @@
     padding: 0 4%;
     background: #f7f6f0;
     color: #183c36;
-    font: 16px system-ui;
+    font: 1rem system-ui;
   }
   header,
   article,
@@ -25,12 +25,12 @@
   }
   header {
     padding: 24px 0;
-    font-size: 23px;
+    font-size: 1.4375rem;
     font-weight: 800;
   }
   small,
   label {
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   select,
@@ -39,7 +39,7 @@
     padding: 11px;
     border: 1px solid #dadfd9;
     border-radius: 9px;
-    font: bold 14px system-ui;
+    font: bold 0.875rem system-ui;
     color: inherit;
     background: white;
   }
@@ -70,7 +70,7 @@
     pointer-events: none;
   }
   h1 {
-    font-size: clamp(30px, 5vw, 50px);
+    font-size: clamp(1.875rem, 5vw, 3.125rem);
     letter-spacing: -2px;
     margin: 7px 0 22px;
   }
@@ -80,7 +80,7 @@
     font-style: normal;
   }
   strong {
-    font-size: 27px;
+    font-size: 1.6875rem;
   }
   section .line {
     justify-content: start;
@@ -95,13 +95,13 @@
   }
   span {
     display: block;
-    font-size: 13px;
+    font-size: 0.8125rem;
     color: #54706b;
     margin-top: 5px;
   }
   h2 {
     letter-spacing: -0.8px;
-    font-size: 21px;
+    font-size: 1.3125rem;
     margin-top: 28px;
   }
   progress {
@@ -124,15 +124,10 @@
   footer {
     padding: 25px 0;
     color: #56746c;
-    font-size: 13px;
+    font-size: 0.8125rem;
   }
   input {
     width: 85px;
-  }
-  @media (max-width: 800px) {
-    section {
-      padding: 20px;
-    }
   }
 
   body {
@@ -150,11 +145,11 @@
     flex: 1;
     min-width: 85px;
     color: #d4eae1;
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   strong {
     color: white;
-    font-size: 32px;
+    font-size: 2rem;
   }
   #priority {
     background: #ffebd5;
@@ -212,14 +207,6 @@
   .track u {
     background: #edab52;
   }
-  @media (max-width: 800px) {
-    #stats {
-      gap: 12px;
-    }
-    #stats > div {
-      min-width: 38%;
-    }
-  }
   #plot {
     height: 330px;
     position: relative;
@@ -250,7 +237,7 @@
     margin: 0;
   }
   #atlas p {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   #atlas a {
     color: inherit;
@@ -262,7 +249,7 @@ header{padding:18px 0}
 .brand svg{width:38px}
 section{background:linear-gradient(115deg,#103831,#126454);padding:26px 30px;border-radius:18px}
 section:after{opacity:.045}
-h1{font-size:clamp(28px,4vw,40px);margin:4px 0 20px}
+h1{font-size:clamp(1.75rem,4vw,2.5rem);margin:4px 0 20px}
 #stats>div{border-left:2px solid #ffffff42;padding-left:14px}
 #stats>div:last-child{border-color:#ffbf85}
 #giving,#impact,#inbox{padding:22px;border:1px solid #dae4dc;background:white;border-radius:16px;margin-top:16px}
@@ -279,7 +266,6 @@ h1{font-size:clamp(28px,4vw,40px);margin:4px 0 20px}
 #inbox{border-top:4px solid #edab52}
 #ledger b{color:#13604e}
 button{transition:background .2s}
-@media(max-width:650px){section{padding:18px}#stats>div{min-width:41%}#gift label,#gift button{width:100%;flex:auto}#giving{padding:15px}}
   :focus-visible {outline:3px solid #bd5615;outline-offset:3px}
   section :focus-visible {outline-color:#ffcf9e}
   .skip {position:fixed;top:-100px;left:14px;background:white;padding:12px;z-index:3000}
@@ -290,44 +276,282 @@ button{transition:background .2s}
   #shell {display:grid;grid-template-columns:215px minmax(0,1fr);gap:24px;align-items:start}
   #menu {position:sticky;top:18px;display:grid;background:white;padding:12px;
     border:1px solid #dfe6e1;border-radius:18px;max-height:calc(100dvh - 36px);overflow:auto}
-  #menu small {padding:12px 14px 16px;color:#54706b;letter-spacing:1.4px;text-transform:uppercase;font-size:12px}
+  #menu small {padding:12px 14px 16px;color:#54706b;letter-spacing:1.4px;text-transform:uppercase;font-size:0.75rem}
   #menu a,.action {display:flex;align-items:center;gap:12px;padding:14px;
-    font-size:15px;font-weight:650;border-radius:11px;text-decoration:none;color:#31544c}
+    font-size:0.9375rem;font-weight:650;border-radius:11px;text-decoration:none;color:#31544c}
   #menu svg {width:21px;height:21px;flex:none}
   #menu a:hover {background:#edf4ef}
   #menu [aria-current=page],#menu [aria-current=page]:hover,.action {background:#14594c;color:white}
   #menu a[aria-current] {font-weight:800}
   .action {padding:12px 16px}
   .action:hover {background:#103831}
-  #pageTitle {margin-bottom:0;letter-spacing:-1.2px;outline:none}
+  #pageTitle {margin-bottom:0;letter-spacing:-1.2px}
   #stats {margin-top:22px}
   #next {margin-top:16px;background:white;border:1px solid #dfe6e1;border-radius:16px;padding:20px}
-  #next b {font-size:18px}
-  #next span {font-size:15px}
+  #next b {font-size:1.125rem}
+  #next span {font-size:0.9375rem}
   #demoBanner {margin-bottom:16px}
   #demoBanner small {flex:1}
   #runs,#ledger,#handoffs {overflow-wrap:anywhere}
   #work h2,#requests h2 {margin:22px 0 14px}
   #plot {height:clamp(320px,50vh,580px)}
+  #quick svg {display:none}
+  #quick span,header label span {display:inline;color:inherit;font-size:inherit}
+  .secondary {color:#17594d;background:#edf4ef;border:1px solid #d6e6de}
+  .secondary:hover {background:#deede7}
+  button:disabled,button[aria-disabled=true] {opacity:.65;cursor:default}
+  .bundle-actions,.stepper,.request-controls,.map-buttons {display:flex;gap:8px}
+  .stepper {align-items:center}
+  .stepper input {text-align:center;min-width:0}
+  .stepper button {flex:none;min-width:48px}
+  #gift .stepper input {margin-top:0}
+  #gift .stepper {margin-top:6px}
+  #gift .amount {min-width:192px}
+  #sites label {display:block;margin:16px 0 6px}
+  .request-controls input {flex:1;min-width:0}
+  #impact summary {cursor:pointer;font-weight:700;font-size:1.25rem}
+  #impact summary:hover {color:#146859}
+  #impact p {line-height:1.5;margin-bottom:0}
+  #mapDialog {border:0;box-sizing:border-box;width:100%;height:100vh;height:100dvh;
+    max-width:none;max-height:none;color:inherit;padding:12px;margin:0;
+    padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+            max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  html:has(#mapDialog[open]) {overflow:hidden}
+  #mapDialog[open],#mapDialog #mapBody {display:flex;flex-direction:column;gap:8px}
+  #mapDialog #mapBody,#mapDialog #plot {flex:1;min-height:120px}
+  #mapDialog #plot {height:auto}
+  #mapDialog h2 {margin:0}
+  #suggestion {display:block;margin:10px 0;font-size:0.9375rem}
+  #mapBody {min-width:0}
+  #mapKey {margin-top:12px}
+  #mapKey summary {cursor:pointer;font-weight:650}
+  #mapKey p {line-height:1.6}
+  #mapBody .leaflet-bar a {width:44px;height:44px;line-height:44px}
+  #mapBody .leaflet-bar a span {display:inline;font:inherit;color:inherit;margin:0}
+  #mapBody .leaflet-popup-close-button {width:38px;height:38px;line-height:38px}
+  #mapBody .leaflet-popup-content {margin-right:38px}
+  #mapBody .leaflet-popup-content span {color:inherit}
+  #mapBody .leaflet-control-attribution {font-size:0.6875rem}
+  #mapBody .leaflet-control-attribution span {display:inline;font-size:inherit}
+  #plot.location-list {background:none;overflow:auto;height:auto;max-height:54vh}
+  #mapDialog #plot.location-list {max-height:none}
+  #plot.location-list div {padding:12px;border-bottom:1px solid #dfe6e1}
   @media(max-width:800px) {
     #shell {display:block}
-    body {padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+    body {padding:max(0px,env(safe-area-inset-top)) max(4%,env(safe-area-inset-right))
+                  calc(84px + env(safe-area-inset-bottom)) max(4%,env(safe-area-inset-left))}
+    button,input,select,.action,#mapKey summary,#impact summary {min-height:46px;touch-action:manipulation}
+    input,select {font-size:1rem}
+    button,.action {font-size:0.9375rem}
+    label,span {font-size:0.875rem;line-height:1.45}
     #menu {position:fixed;inset:auto 0 0;z-index:2100;border-radius:18px 18px 0 0;
-      display:flex;flex-wrap:nowrap;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+      padding-inline:max(4px,env(safe-area-inset-left)) max(4px,env(safe-area-inset-right));
+      display:flex;flex-wrap:nowrap;gap:2px;padding-block:6px calc(6px + env(safe-area-inset-bottom));
       box-shadow:0 -4px 18px #15393312}
     #menu small {display:none}
     #menu a {flex:1;flex-direction:column;justify-content:center;gap:5px;
-      padding:9px 1px;font-size:12px;text-align:center;min-width:0;overflow-wrap:anywhere}
+      padding:9px 1px;font-size:0.75rem;text-align:center;min-width:0;overflow-wrap:anywhere}
     #menu a:focus-visible {outline-offset:-3px}
-    #msg {bottom:calc(88px + env(safe-area-inset-bottom));right:4%;left:4%}
-    html {scroll-padding-bottom:100px}
-    #next .action {width:100%;justify-content:center}
+    #msg {bottom:calc(80px + env(safe-area-inset-bottom));right:4%;left:4%;pointer-events:none}
+    html {scroll-padding-block:12px calc(96px + env(safe-area-inset-bottom))}
+    header {gap:8px;padding:10px 0}
+    section {padding:16px 18px}
+    #stats {gap:10px;margin-top:14px}
+    #stats>div {padding-left:10px}
+    #stats strong {font-size:1.625rem}
+    #next,#priority,#giving,#inbox,#atlas,#impact {margin-top:12px;padding:16px}
+    #next .action,#handoffs button,#runs button,#welcome button {width:100%;justify-content:center}
+    #work h2,#requests h2,#giving h2,#inbox h2,#atlas h2 {display:none}
+    #work,#sites,#filters {margin-top:12px}
+    #sites article {margin:0}
+    #filters {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+    #filters button {font-size:0.875rem;border-radius:12px;padding:6px 2px}
+    #runs article,#ledger article,#handoffs article {padding:15px}
+    .bundle-actions {width:100%;display:grid;grid-template-columns:auto 1fr}
+    #gift {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    #gift label,#gift .amount {min-width:0}
+    #gift button {min-height:48px}
+    #giving p {margin:0 0 14px;line-height:1.45;font-size:0.9375rem}
+    #giving>div>span {margin-top:10px}
+    #ledger h3 {margin-bottom:6px}
+    #giving>div[hidden]+#ledger h3 {margin-top:0}
+    #impact {padding-block:8px}
+    #impact summary,#mapKey summary {line-height:46px;font-size:1.0625rem}
+    #impact p {margin:0;font-size:0.9375rem}
+    #impact[open] {padding-bottom:16px}
+    #mapKey {margin-top:2px}
+    #atlas>p {margin:8px 0 12px}
+    .map-buttons {width:100%}
+    .map-buttons button {flex:1;padding:8px}
+    #plot {height:clamp(250px,43dvh,430px)}
+    #suggestion {margin:6px 0}
+    #atlas {padding:12px}
+    #welcome {margin:12px 0!important}
+    #welcome h1 {margin-bottom:8px}
+    #welcome p {margin:8px 0 14px}
+    footer {line-height:1.5}
   }
   @media(max-width:560px) {
-    header {gap:8px;padding:12px 0}
-    header label {display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between}
-    header select {flex:1}
-    #chart {grid-template-columns:1fr}
+    .brand {font-size:1.1875rem;gap:5px;min-height:46px}
+    .brand svg {width:30px}
+    #quick {padding:0;width:44px;display:grid;place-items:center}
+    header {display:grid;grid-template-columns:auto 44px 44px minmax(0,1fr)}
+    header label {justify-self:end;max-width:100%}
+    #quick svg {display:block;width:23px}
+    #quick span,header label span,.wide-only {display:none}
+    #role {padding:6px;max-width:100%}
+    #chart,#gift {grid-template-columns:1fr}
+    #stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    #stats>div {display:flex;flex-wrap:wrap;align-items:center;gap:6px;line-height:1.15;
+      padding-left:8px;font-size:0.875rem}
+    #stats br {display:none}
+    #pageTitle {font-size:1.5625rem;line-height:1.2}
+    main section small {font-size:0.75rem;letter-spacing:.6px}
+    #priority {padding:13px 15px;gap:6px}
+    #priority>b {font-size:0.875rem}
+    #next {gap:12px}
+    #next .action {width:100%}
+    #demoBanner {margin:0 0 10px;gap:8px}
+    #demoBanner small {font-size:0.75rem}
+    #demoBanner button {padding:7px 10px;font-size:0.875rem}
+    #requests>small {display:block;margin-top:12px}
+    #filters button {font-size:0.8125rem}
+    #ledger article {display:block}
+    #ledger b {display:block;margin-top:6px}
+  }
+  @media(max-width:365px) {
+    header {gap:4px}
+    .brand {font-size:1rem;gap:3px}
+    .brand svg {width:25px}
+    #role {padding-inline:3px}
+    #gift {gap:8px}
+    #giving {padding:12px}
+    #giving p {font-size:0.875rem;margin-bottom:8px}
+    #stats>div {font-size:0.8125rem}
+    #stats strong {font-size:1.375rem}
+    #stats {gap:10px 4px}
+    #menu a {font-size:0.6875rem}
+  }
+  @media(max-height:480px) and (max-width:800px) {
+    #menu a {flex-direction:row;padding:6px;min-height:44px}
+    #menu svg {display:none}
+    #mapDialog #detail {display:none}
+  }
+  /* Accessibility controls and readable layouts at larger text sizes */
+  html[data-size="large"] {font-size:125%}
+  html[data-size="largest"] {font-size:150%}
+  body {overflow-wrap:anywhere}
+  input,select,header button,.secondary {border-color:#718680}
+  button,select {min-height:44px}
+  :focus-visible {outline:3px solid #123dff;outline-offset:3px;box-shadow:0 0 0 3px white}
+  #pageTitle:focus-visible {outline:2px solid white;box-shadow:none}
+  #menu a[aria-current] {text-decoration:underline;text-underline-offset:4px}
+  #filters button[aria-pressed=true] {text-decoration:underline;text-underline-offset:3px}
+  #access {display:flex;align-items:center;gap:8px;justify-content:center}
+  #access svg {width:23px;height:23px}
+  #access span,.brand span {display:inline;color:inherit;font:inherit;margin:0}
+  #settings {color:inherit;border:none;border-radius:18px;padding:22px;
+    width:min(92vw,26rem);max-height:90dvh;overflow:auto}
+  #settings::backdrop {background:#051f1b99}
+  html:has(#settings[open]) {overflow:hidden}
+  #settings h2 {margin:0 0 12px}
+  #settings label {display:flex;align-items:center;gap:12px;min-height:50px;
+    padding:8px 0;font-size:1rem;flex-wrap:wrap}
+  #settings select {max-width:100%;font-size:1rem}
+  #settings input {margin:0;width:24px;height:24px;min-height:24px;accent-color:#17594d}
+  #settings p {font-size:.9375rem;line-height:1.5}
+  #settings .line {margin-top:18px}
+  #settings button {flex:1}
+  .field-error,#actionError {color:#8c231a;font-size:.9375rem;font-weight:650}
+  .field-error:empty,#actionError:empty {display:none}
+  #actionError {border:2px solid currentColor;padding:14px;background:white;border-radius:10px;margin-top:12px}
+  input[aria-invalid=true] {border:2px solid #9d2118}
+  #quantityError {grid-column:1/-1}
+  #menu a,#menu small,.action,#chart>*,#sites>*,.line>*,#gift>* {min-width:0}
+  #menu a {overflow-wrap:normal}
+  #menu a svg {flex:none}
+  #menu a,#filters button {hyphens:auto}
+  html[data-size] #menu a {flex-wrap:wrap}
+  html[data-size] #shell {grid-template-columns:minmax(215px,11.5rem) minmax(0,1fr)}
+  html[data-size] #mapBody .leaflet-popup-content {max-width:54vw;overflow-wrap:anywhere}
+  #gift .amount {flex:1;min-width:min(100%,12rem)}
+  #gift .alias {flex:1;min-width:min(100%,10rem)}
+  #gift .stepper button {padding-inline:8px}
+  #chart {grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}
+  .map-buttons {flex-wrap:wrap}
+  #locations {margin-top:12px}
+  #locations h3 {font-size:1.0625rem;margin:14px 0 4px}
+  #locations ul {padding-left:1.3em;line-height:1.6;margin-top:6px}
+  #locations li {margin-bottom:8px}
+  #plot .pin {background:var(--pin);border:2px solid white;box-shadow:0 0 0 1px #132a25;
+    display:grid;place-items:center;color:white;font:bold 1rem system-ui;padding:0;min-height:0}
+  #plot .shelter {border-radius:6px}
+  #plot .point {border-radius:50%}
+  #plot .pin:focus-visible {outline:4px solid #1229c2;outline-offset:2px;z-index:5000!important}
+  #plot .leaflet-popup-content {font-size:1rem}
+  @media(max-width:800px) {
+    html {scroll-padding-bottom:calc(var(--nav-height,84px) + 16px)}
+    body {padding-bottom:calc(var(--nav-height,84px) + 12px)}
+    #msg {bottom:calc(var(--nav-height,84px) + 8px)}
+    #access {padding:0;width:44px}
+    #access span {display:none}
+    #filters {grid-template-columns:repeat(auto-fit,minmax(min(100%,5rem),1fr))}
+    #gift .amount {min-width:0}
+    #gift {grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+    #menu a {font-size:.75rem}
+    .map-buttons button {min-width:min(100%,7rem)}
+    html[data-size] #mapKey summary,html[data-size] #impact summary {line-height:1.45;padding-block:8px}
+  }
+  @media(max-width:560px) {
+    #access {min-width:44px}
+    #gift {grid-template-columns:minmax(0,1fr)}
+    html[data-size] .brand span {display:none}
+    html[data-size] #menu {flex-wrap:wrap}
+    html[data-size] #menu a {flex:1 1 5.25em;flex-direction:row;min-height:44px;padding:6px 2px}
+    html[data-size] #menu svg {display:none}
+    html[data-size] .bundle-actions {grid-template-columns:1fr}
+    html[data-size] #stats>div {flex-direction:column;align-items:start}
+    html[data-size] .request-controls {flex-wrap:wrap}
+    html[data-size] .request-controls input {min-width:5rem}
+  }
+  @media(max-width:400px) {
+    .brand span {display:none}
+    .brand {width:44px;justify-content:center}
+    .brand svg {width:36px}
+    html[data-size] header {grid-template-columns:1fr 44px 44px}
+    html[data-size] header label {grid-column:1/-1;display:flex;align-items:center;gap:6px;width:100%}
+    html[data-size] header label span {display:inline;flex-shrink:0}
+    html[data-size] #role {flex:1;min-width:0}
+    html[data-size] .brand {width:auto;justify-content:flex-start}
+    html[data-size] .brand span {display:inline}
+    html[data-size] .brand svg {width:25px}
+  }
+  @media(max-height:480px) {
+    html[data-size] #menu {position:static;max-height:none}
+    html[data-size] body {padding-bottom:12px}
+    html[data-size] #msg {bottom:12px}
+  }
+  .contrast body,.contrast #settings,.contrast #mapDialog {color:#000;background:#fff}
+  .contrast :is(article, #next, #impact, #giving, #inbox, #atlas, #menu, #settings, input, select,button,.action) {
+    border:2px solid #000;box-shadow:none}
+  .contrast section,.contrast #msg {background:black;color:white}
+  .contrast section:after {display:none}
+  .contrast section small,.contrast #stats>div {color:white}
+  .contrast :is(span,footer,#menu small,#ledger b,#priority,#priority span) {color:inherit}
+  .contrast :is(#priority,.tag) {background:#fff5a8;color:black;border:2px solid black}
+  .contrast #menu a,.contrast #filters button,.contrast .secondary,.contrast header button {color:black;background:white}
+  .contrast button:not(.secondary),.contrast .action,.contrast #menu a[aria-current],
+  .contrast #filters button[aria-pressed=true] {background:black;color:white}
+  .contrast section button {border-color:white}
+  .contrast .track {outline:1px solid black;background:white}
+  .contrast .track i {background:black}
+  .contrast .track u {background:repeating-linear-gradient(45deg,black 0 2px,white 2px 5px)}
+  .contrast #colorKey {display:none}
+  .contrast :focus-visible {outline:3px solid #0044ff;box-shadow:0 0 0 3px #ffea00}
+  .quiet *,.quiet *::before,.quiet *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  @media(forced-colors:active) {
+    #menu [aria-current],#filters [aria-pressed=true] {outline:2px solid Highlight;outline-offset:-3px}
+    #plot .pin {border:2px solid ButtonText}
   }
 </style><link
   rel="stylesheet"
@@ -341,9 +565,17 @@ button{transition:background .2s}
 <div class="line" style="justify-content:flex-start"><button style="background:#ffd3a1;color:#163c36" onclick="enterDemo('Donor')">Register a donation →</button>
 <button onclick="enterDemo('Karan')">Volunteer dispatch</button><button onclick="enterDemo('Desk')">Shelter desk</button></div>
 </section></div><header>
-  <a class="brand" href="#/dashboard" aria-label="WarmLink dashboard"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg>WarmLink</a><button id="quick" aria-controls="welcome" aria-expanded="false">Quick start</button><label
-    >Demo role &nbsp;
-    <select id="role">
+  <a class="brand" href="#/dashboard" aria-label="WarmLink dashboard"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg><span>WarmLink</span></a>
+  <button id="quick" aria-controls="welcome" aria-expanded="false" aria-label="Quick start" title="Quick start">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.1"/></svg>
+    <span>Quick start</span>
+  </button>
+  <button id="access" aria-label="Accessibility" aria-haspopup="dialog" title="Accessibility">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="4" r="2" fill="currentColor"/><path d="M3 8l9 2 9-2M12 10v4m-5 8 5-8 5 8"/></svg>
+    <span>Accessibility</span>
+  </button>
+  <label><span>Demo role &nbsp;</span>
+    <select id="role" aria-label="Demo role">
       <option>Karan</option>
       <option>Vansh</option>
       <option>Dhruv</option>
@@ -352,17 +584,33 @@ button{transition:background .2s}
     </select></label
   >
 </header><div class="line" id="demoBanner"><small>Browser demo · Data stays in this tab · Use sample aliases</small><button onclick="sessionStorage.removeItem('warmlink-6');location.reload()">Reset demo</button></div>
+<dialog id="settings" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Accessibility</h2>
+  <form method="dialog" id="preferences">
+    <label>Text size
+      <select id="textSize" autofocus>
+        <option value="">100%</option>
+        <option value="large">125%</option>
+        <option value="largest">150%</option>
+      </select>
+    </label>
+    <label><input id="contrast" type="checkbox"> High contrast</label>
+    <label><input id="motion" type="checkbox"> Reduce motion</label>
+    <p>Your device’s reduced motion setting also applies.</p>
+    <p id="saveNotice" role="status">Changes apply immediately.</p>
+    <div class="line"><button type="button" id="restore" class="secondary">Reset</button><button>Done</button></div>
+  </form>
+</dialog>
 <div id="shell">
 <nav id="menu" aria-label="Main navigation"></nav>
 <main>
 <section>
-  <small
-    >BHOPAL &nbsp; / &nbsp; WINTER RELIEF &nbsp; • &nbsp; DEMO LOCATIONS</small
-  >
+  <small>BHOPAL <b class="wide-only"> &nbsp; / &nbsp; WINTER RELIEF </b> · DEMO LOCATIONS</small>
   <h1 id="pageTitle" tabindex="-1">Blanket dispatch</h1>
   <div id="stats" class="line" data-view="dashboard"></div>
 </section>
 <article id="connection" style="display:none" role="alert"></article>
+<div id="actionError" role="alert" tabindex="-1"></div>
 <div id="next" class="line" data-view="dashboard">
   <div><b id="taskTitle"></b><span id="taskDetail"></span></div>
   <a class="action" id="taskLink"></a>
@@ -371,31 +619,49 @@ button{transition:background .2s}
 <div hidden id="giving" data-view="donate receipts">
 <div data-view="donate">
 <h2>Register a drop-off</h2>
-<p>Only record blankets already at the collection point. Each bundle contains five blankets.</p>
+<p>For completed drop-offs only.</p>
 <form id="gift" class="line">
-<label>Donor alias<input id="nickname" maxlength="30" required placeholder="e.g. Team KC" pattern="[A-Za-z0-9][A-Za-z0-9 ._\-]{0,29}" title="Use a short English alias starting with a letter or number"></label>
+<div class="alias"><label for="nickname">Donor alias</label><input id="nickname" maxlength="30" required placeholder="e.g. Team KC" pattern="[A-Za-z0-9][A-Za-z0-9 ._\-]{0,29}" aria-describedby="aliasHint nicknameError"><span class="field-error" id="nicknameError"></span></div>
 <label>Collection point<select id="place"></select></label>
-<label>Blankets<input type="number" id="quantity" min="5" max="50" step="5" value="10" required></label>
+<div class="amount">
+  <label for="quantity">Blankets (5–50, in steps of 5)</label>
+  <div class="stepper">
+    <button type="button" class="secondary" id="less" aria-label="Remove 5 blankets">−5</button>
+    <input type="number" inputmode="numeric" id="quantity" min="5" max="50" step="5" value="10" required aria-describedby="quantityError">
+    <button type="button" class="secondary" id="more" aria-label="Add 5 blankets">+5</button>
+  </div>
+  <span class="field-error" id="quantityError"></span>
+</div>
 <button id="submitGift">Record donation</button></form>
-<span>Demo profiles use an alias only. All entries are visible to the team.</span></div><div id="ledger"></div></div>
-<div id="priority" class="line" data-view="dashboard pickups shelters map"></div>
+<span id="aliasHint">Use a sample alias starting with an English letter or digit. All entries are visible to the team.</span></div><div id="ledger"></div></div>
+<div id="priority" class="line" data-view="dashboard pickups shelters"></div>
 <div id="atlas" hidden data-view="map">
   <div class="line">
     <h2>Bhopal relief map</h2>
-    <button onclick="weather()">Refresh weather</button>
+    <div class="map-buttons">
+      <button class="secondary" id="listToggle" aria-controls="locations" aria-expanded="false">List view</button>
+      <button class="secondary" onclick="weather()">Refresh weather</button>
+      <button id="expandMap" aria-haspopup="dialog">Full screen</button>
+    </div>
   </div>
   <p>
     <a href="https://open-meteo.com/">Open-Meteo</a> ·
-    <b id="sourceLabel">Checking weather · Sample temperatures</b>
+    <b id="sourceLabel" role="status">Checking weather · Sample temperatures</b>
   </p>
-  <div id="plot"></div>
-  <span id="detail">Offline coordinate view · Select a point for details.</span>
-  <p>
-    🟠 Shelter　🟢 Available　⚪ Assigned or delivered · Illustrative locations
-  </p>
-  <b id="suggestion"></b>
+  <div id="locations" hidden></div>
+  <div id="mapBody">
+    <div id="plot" role="region" aria-label="Bhopal shelters and collection points"></div>
+    <b id="suggestion"></b>
+    <span id="detail" role="status">Select a point for details.</span>
+  </div>
+  <details id="mapKey"><summary>Map legend</summary>
+    <p>S = Shelter · + = Blankets available · − = No available blankets. Locations are illustrative.</p>
+  </details>
 </div>
-<div id="impact" data-view="dashboard"><h2>Delivery progress</h2><p id="summary"></p><div id="chart"></div><span>Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></div>
+<dialog id="mapDialog" aria-labelledby="mapHeading">
+  <div class="line"><h2 id="mapHeading">Relief map</h2><button id="closeMap" autofocus>Close map</button></div>
+</dialog>
+<details id="impact" data-view="dashboard" open><summary>Delivery progress</summary><p id="summary"></p><div id="chart"></div><span id="colorKey">Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></details>
   <div id="work" hidden data-view="pickups mine">
     <h2>Collection points</h2>
     <div id="filters" role="group" aria-label="Filter pickups">
@@ -424,7 +690,71 @@ button{transition:background .2s}
 <script>
 document.getElementById("welcome").hidden=false;const engine=import('./cedar_wasm.js').then(async lib=>{await lib.default();return [lib]})
 
-  let state, timer;
+  let state, timer, cityMap;
+  const preferences = document.getElementById("preferences");
+  const settings = document.getElementById("settings");
+  const textSize = document.getElementById("textSize");
+  const contrast = document.getElementById("contrast");
+  const motion = document.getElementById("motion");
+  const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const storageKey = "warmlink-accessibility";
+  function applyPreferences() {
+    const root = document.documentElement;
+    if (textSize.value) root.dataset.size = textSize.value;
+    else delete root.dataset.size;
+    root.classList.toggle("contrast",contrast.checked);
+    root.classList.toggle("quiet",motion.checked || systemMotion.matches);
+    if (cityMap) cityMap.options.inertia = !root.classList.contains("quiet");
+  }
+  function savePreferences() {
+    applyPreferences();
+    try {
+      localStorage.setItem(storageKey,JSON.stringify({
+        size:textSize.value,contrast:contrast.checked,motion:motion.checked
+      }));
+      saveNotice.textContent = "Preferences saved in this browser.";
+    } catch {
+      saveNotice.textContent = "Preferences apply until you reload this page.";
+    }
+  }
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    if (["large","largest"].includes(saved.size)) textSize.value = saved.size;
+    contrast.checked = saved.contrast === true;
+    motion.checked = saved.motion === true;
+  } catch { /* In private browsing, the controls can still work without storage. */ }
+  applyPreferences();
+  systemMotion.onchange = applyPreferences;
+  preferences.onchange = savePreferences;
+  restore.onclick = () => {
+    preferences.reset();
+    savePreferences();
+  };
+  access.onclick = () => settings.showModal();
+
+  function showFieldError(input) {
+    const error = document.getElementById(input.id+"Error");
+    if (!error) return;
+    const message = input.id === "nickname"
+      ? input.validity.valueMissing ? "Enter a sample donor alias." : "Start with an English letter or digit. Use only English letters, digits, spaces, periods, underscores or hyphens."
+      : "Enter a multiple of 5 between "+input.min+" and "+input.max+".";
+    error.textContent = input.validity.valid ? "" : message;
+    if (input.validity.valid) input.removeAttribute("aria-invalid");
+    else input.setAttribute("aria-invalid","true");
+  }
+  document.addEventListener("invalid",event => {
+    const input = event.target;
+    if (!document.getElementById(input.id+"Error")) return;
+    event.preventDefault();
+    showFieldError(input);
+    if (input.form.querySelector(":invalid") === input) {
+      input.focus();
+      input.scrollIntoView({block:"center"});
+    }
+  },true);
+  document.addEventListener("input",event => {
+    if (event.target.hasAttribute("aria-invalid")) showFieldError(event.target);
+  });
   function notify(text) {
     msg.textContent = text;
     clearTimeout(timer);
@@ -531,25 +861,42 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
       const next = await res.json();
       if(!Array.isArray(next.sites)||!Array.isArray(next.runs)) throw Error("Invalid API response");
       received=true;
+      delete statusBox.dataset.failed;
       statusBox.style.display="none";
-      if(data?.action==="donate" && next.runs.some(r=>r.receipt===data.receipt)){token=null;gift.reset()}
-      if (data)
-        notify(
-          res.ok
-            ? {
+      if(data?.action==="donate" && next.runs.some(r=>r.receipt===data.receipt)){
+        token=null;
+        gift.reset();
+        updateQuantity();
+      }
+      if (data?.action === "update" && res.ok) drafts.delete(data.site);
+      if (data) {
+        actionError.textContent = "";
+        if (res.ok) notify({
                 claim: "Pickup reserved. Open My pickups to manage it.",donate:"Donation recorded",
                 release: "Bundle released",
                 deliver: "Awaiting shelter confirmation",confirm:"Shelter confirmed five blankets",
                 update: "Demand updated. Surplus slots released.",
-              }[data.action]
-            : "Request declined. Check availability, role and quantity.",
-        );
+              }[data.action]);
+        else {
+          actionError.textContent = {
+            donate:"Donation not saved. Check your alias and quantity, then check recent receipts before trying again.",
+            claim:"This pickup is no longer available for that shelter. Choose an available pickup.",
+            confirm:"Could not confirm receipt. Check whether the delivery is still waiting for this shelter.",
+            update:"Could not update this request. Check the current minimum and use a multiple of five.",
+            release:"Could not release this pickup. Check that it is still reserved by you.",
+            deliver:"Could not record the drop-off. Check your pickup and its current status."
+          }[data.action];
+        }
+      }
       if (data || JSON.stringify(next) !== JSON.stringify(state)) {
         state = next;
         render();
+        if (data && !res.ok) actionError.focus();
       }
     } catch (err) {
       statusBox.style.display="block";
+      if (statusBox.dataset.failed && !received) return;
+      statusBox.dataset.failed = "true";
       if(received) statusBox.textContent="Display error: "+err.message;
       else statusBox.textContent='Demo could not load. Serve over HTTP and allow session storage. '+err.message;
       if(!state)document.getElementById("detail").textContent="Waiting for the local dispatch server.";
@@ -561,6 +908,9 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
 
   const welcome = document.getElementById("welcome");
   const menu = document.getElementById("menu");
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty("--nav-height",menu.offsetHeight+"px");
+  }).observe(menu);
   const pageTitle = document.getElementById("pageTitle");
   const pages = {
     dashboard: ["Dashboard","Home","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
@@ -578,6 +928,41 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     Desk: ["dashboard","handoffs","shelters"],
   };
   const compact = matchMedia("(max-width:800px)");
+  const drafts = new Map();
+  let lastCards;
+  sites.addEventListener("input", event => {
+    const input = event.target;
+    if (input.matches("input[data-site]")) drafts.set(Number(input.dataset.site),input.value);
+  });
+  const mapDialog = document.getElementById("mapDialog");
+  const mapBody = document.getElementById("mapBody");
+  const mapKey = document.getElementById("mapKey");
+  const locations = document.getElementById("locations");
+  const listToggle = document.getElementById("listToggle");
+  listToggle.onclick = () => {
+    const showList = locations.hidden;
+    locations.hidden = !showList;
+    plot.hidden = detail.hidden = mapKey.hidden = expandMap.hidden = showList;
+    listToggle.textContent = showList ? "Map view" : "List view";
+    listToggle.setAttribute("aria-expanded",showList);
+    render();
+  };
+  mapKey.open = !compact.matches;
+  function fitMap() {
+    if (!cityMap || view !== "map" || plot.hidden) return;
+    cityMap.invalidateSize({animate:false});
+    cityMap.fitBounds([...shelters,...points], {padding:[32,32],animate:false});
+  }
+  // Refit when rotation or browser controls change the space available for the map.
+  new ResizeObserver(fitMap).observe(document.getElementById("plot"));
+  expandMap.onclick = () => {
+    mapDialog.append(mapBody);
+    mapDialog.showModal();
+  };
+  closeMap.onclick = () => mapDialog.close();
+  mapDialog.onclose = () => {
+    mapKey.before(mapBody);
+  };
   let view, filter = "all";
   function updateMenuLabels() {
     for (const link of menu.querySelectorAll("a")) {
@@ -612,6 +997,12 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     if (key) navigate(key === "all" ? "pickups" : "pickups/"+key);
   };
   function showPage(initial = false) {
+    if (mapDialog.open) mapDialog.close();
+    if (!initial) {
+      clearTimeout(timer);
+      msg.textContent = "";
+      actionError.textContent = "";
+    }
     const group = role.value === "Desk" || role.value === "Donor" ? role.value : "Volunteer";
     const items = menus[group];
     const path = location.hash.slice(2);
@@ -638,6 +1029,10 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
       panel.hidden = !panel.dataset.view.split(" ").includes(view);
     }
     filters.hidden = view !== "pickups";
+    if (view !== "shelters" || group !== "Desk") {
+      drafts.clear();
+      lastCards = undefined;
+    }
     pageTitle.textContent = view === "dashboard"
       ? {Volunteer:"Blanket dispatch",Donor:"Donation desk",Desk:"Shelter coordination"}[group]
       : pages[view][0];
@@ -664,14 +1059,28 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     }
   }));
   let token;
+  function updateQuantity() {
+    const value = quantity.valueAsNumber;
+    less.disabled = value <= Number(quantity.min);
+    more.disabled = value >= Number(quantity.max);
+  }
+  function stepQuantity(direction) {
+    if (direction > 0) quantity.stepUp();
+    else quantity.stepDown();
+    quantity.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  less.onclick = () => stepQuantity(-1);
+  more.onclick = () => stepQuantity(1);
+  quantity.oninput = updateQuantity;
+  updateQuantity();
   gift.oninput=()=>token=null;
   gift.onsubmit=async e=>{
     e.preventDefault();
-    if(!state||submitGift.disabled)return;
-    submitGift.disabled=true;
+    if(!state||submitGift.hasAttribute("aria-disabled"))return;
+    submitGift.setAttribute("aria-disabled","true");
     token??=crypto.randomUUID();
     try{await sync({action:"donate",user:role.value,site:0,id:Number(place.value),need:Number(quantity.value),alias:nickname.value.trim(),receipt:token})}
-    finally{submitGift.disabled=false}
+    finally{submitGift.removeAttribute("aria-disabled")}
   };
   function render() {
     if(!state)return;
@@ -688,7 +1097,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
       }))
       .sort((a, b) => a.temp - b.temp || b.need - b.held - (a.need - a.held));
     const donor=user==="Donor";
-    handoffs.innerHTML=list.map((r,i)=>r.pending?`<article><div><b>Bundle B${i+1} · ${state.sites[r.site].name}</b><span>5 blankets from ${r.name} · ${r.owner} ${r.receipt?"· #"+r.receipt.slice(0,8):""}</span></div><button onclick="act('confirm',${i},${r.site})">Confirm receipt</button></article>`:"").join("")||"<p>No handoffs waiting.</p>";
+    if (view === "handoffs") updateBundles(handoffs,list.map((r,i)=>r.pending?`<article id="handoff-${i}" tabindex="-1"><div><b>Bundle B${i+1} · ${state.sites[r.site].name}</b><span>5 blankets from ${r.name} · ${r.owner} ${r.receipt?"· #"+r.receipt.slice(0,8):""}</span></div><button id="confirm-${i}" aria-label="Confirm receipt of B${i+1} at ${state.sites[r.site].name}" onclick="act('confirm',${i},${r.site})">Confirm receipt</button></article>`:"").join("")||"<p>No handoffs waiting.</p>");
     if(!place.options.length)list.slice(0,6).forEach((r,i)=>place.add(new Option(r.name,i)));
     const entries=new Map();
     for(const r of list)if(r.receipt){
@@ -734,9 +1143,15 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
       taskLink.href = "#/"+target;
     }
     if (donor) task("Have blankets to give?", "Record blankets already at a collection point.", "Record donation →", "donate");
-    else if (desk && waiting) task("Deliveries awaiting confirmation", waiting*5+" blankets across "+waiting+" pending deliveries.", "Review deliveries →", "handoffs");
+    else if (desk && waiting) task("Deliveries awaiting confirmation", waiting*5+" blankets · "+waiting+(waiting===1?" delivery":" deliveries"), "Review deliveries →", "handoffs");
     else if (desk) task("No deliveries waiting", "Keep the number of blankets each shelter needs up to date.", "Manage requests →", "shelters");
-    else if (active.length) task("Your active pickups", active.length*5+" blankets reserved · "+active.filter(r=>r.pending).length*5+" awaiting confirmation", "View my pickups →", "mine");
+    else if (active.length) {
+      const next = active.find(r => !r.pending);
+      const route = next ? next.name+" → "+state.sites[next.site].name : "Awaiting shelter confirmation";
+      const pendingBlankets = active.filter(r=>r.pending).length*5;
+      const detail = active.length*5+" blankets reserved" + (pendingBlankets && next ? " · "+pendingBlankets+" awaiting confirmation" : "");
+      task(route, detail, "View my pickups →", "mine");
+    }
     else if (best && stock) task("Ready for a pickup?", "Choose a collection point for a bundle of five blankets.", "Find a pickup →", "pickups/available");
     else task("No pickups needed right now", "Check current requests at each shelter.", "View shelters →", "shelters");
     for (const button of filters.children) {
@@ -747,27 +1162,87 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     stats.innerHTML = [
       [list.filter((r) => !r.owner).length * 5, "Available"],
       [list.filter((r) => r.owner && !r.done).length * 5, "Reserved"],
-      [gap, "Unassigned demand"],
+      [gap, "Unassigned"],
       [list.filter((r) => r.done).length * 5, "Delivered"],
     ]
       .map(([n, l]) => "<div><strong>" + n + "</strong><br>" + l + "</div>")
       .join("");
-    sites.innerHTML = needs
+    const editing = sites.contains(document.activeElement) ? document.activeElement.id : null;
+    const siteCards = needs
       .map(
         (x) =>
           `<article class="${best === x ? "first" : ""}">${best === x ? '<span class="tag">Highest priority</span>' : ""}<div class=line><b>${x.name}</b><b>${x.temp}°C</b></div>
           <div class="track"><i style="width:${(100 * x.sent) / (x.sent + x.need || 1)}%"></i><u style="width:${(100 * x.held) / (x.sent + x.need || 1)}%"></u></div>
-          <span>${x.sent} delivered · ${x.held} reserved · ${x.need - x.held} unassigned</span>${desk ? `<p><input aria-label="Outstanding blankets" id=n${x.i} type=number step=5 min=0 max=500 value=${x.need}> <button onclick="act('update',0,${x.i},document.getElementById('n${x.i}').valueAsNumber)">Update</button><span>Outstanding blankets, including pending handoffs. Minimum ${list.filter(r=>r.pending&&r.site===x.i).length*5}.</span></p>` : ""}</article>`,
+          <span>${x.sent} delivered · ${x.held} reserved · ${x.need - x.held} unassigned</span>
+          ${desk ? requestForm(x,list) : ""}</article>`,
       )
       .join("");
-    runs.innerHTML =
+    if (view === "shelters" && lastCards !== siteCards) {
+      sites.innerHTML = siteCards;
+      lastCards = siteCards;
+      for (const [site,value] of drafts) {
+        const input = document.getElementById("n"+site);
+        input.value = value;
+        showFieldError(input);
+      }
+      if (editing) document.getElementById(editing)?.focus({preventScroll:true});
+    }
+    if (view === "pickups" || view === "mine") updateBundles(runs,
       list
         .map((r, i) =>
           !groups[view === "mine" ? "mine" : filter](r)
             ? ""
-            : `<article><div><b>B${i+1} · ${r.name}</b> ${r.receipt?"· #"+r.receipt.slice(0,8):""}<span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.pending ? "Awaiting shelter confirmation" : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Mark dropped off</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk && !donor ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
+            : bundleCard(r,i,user,best),
         )
-        .join("") || "<article>No pickups in this view.</article>";
+        .join("") || "<article>No pickups in this view.</article>");
+  }
+  function bundleCard(run,id,user,best) {
+    const destination = run.owner ? state.sites[run.site] : best;
+    const name = "B"+(id+1)+" · "+run.name;
+    function button(action,label,site) {
+      return `<button id="${action}-${id}" class="${action==="release"?"secondary":""}"
+        aria-label="${label} · ${name} to ${destination.name}"
+        onclick="act('${action}',${id},${site})">${label}</button>`;
+    }
+    let controls;
+    if (run.done) controls = "✓ Delivered · "+run.owner;
+    else if (run.pending) controls = "Awaiting shelter confirmation";
+    else if (run.owner === user) controls = `<div class="bundle-actions">
+      ${button("release","Release",run.site)} ${button("deliver","Mark dropped off",run.site)}</div>`;
+    else if (run.owner) controls = "Reserved · "+run.owner;
+    else controls = best ? button("claim","Claim pickup",best.i) : "Available";
+    return `<article id="bundle-${id}" tabindex="-1"><div><b>${name}</b>
+      ${run.receipt?"· #"+run.receipt.slice(0,8):""}
+      <span>5 blankets → ${destination?.name || "No open requests"}</span></div>${controls}</article>`;
+  }
+  const bundleMarkup = new WeakMap();
+  function updateBundles(container,html) {
+    if (bundleMarkup.get(container) === html) return;
+    const focused = document.activeElement;
+    const card = container.contains(focused) && focused.closest("article");
+    const index = card ? Array.from(container.children).indexOf(card) : -1;
+    container.innerHTML = html;
+    bundleMarkup.set(container,html);
+    if (!card) return;
+    const next = document.getElementById(focused.id) || document.getElementById(card.id)
+      || container.children[index] || container.lastElementChild;
+    next.tabIndex = next.matches("button") ? 0 : -1;
+    next.focus({preventScroll:true});
+    next.scrollIntoView({block:"nearest"});
+  }
+  function requestForm(site,list) {
+    const minimum = list.filter(r=>r.pending && r.site===site.i).length*5;
+    return `<form onsubmit="event.preventDefault();act('update',0,${site.i},this.elements.need.valueAsNumber)">
+      <label for="n${site.i}">Outstanding blankets</label>
+      <div class="request-controls">
+        <input id="n${site.i}" data-site="${site.i}" name="need" type="number" inputmode="numeric" required
+          min="${minimum}" max="500" step="5" value="${site.need}" aria-describedby="limit${site.i} n${site.i}Error"
+          aria-label="Outstanding blankets at ${site.name}">
+        <button id="update${site.i}" aria-label="Update ${site.name}">Update</button>
+      </div>
+      <span id="limit${site.i}">Minimum ${minimum} including pending deliveries. Use multiples of 5.</span>
+      <span class="field-error" id="n${site.i}Error"></span>
+    </form>`;
   }
   const shelters = [
     [23.267, 77.413],
@@ -783,7 +1258,6 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     [23.274, 77.339],
   ];
   let readings = null,
-    cityMap,
     group,
     pending = false;
   const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 102.2);
@@ -806,33 +1280,47 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     const pins = [
       ...needs.map((x) => ({
         p: shelters[x.i],
+        symbol:"S",
         label:
           x.name + " · " + x.temp + "°C · " + (x.need - x.held) + " unassigned",
         color: "#b04d19",
       })),
       ...points.map((p, i) => ({
         p,
+        symbol:available[i] ? "+" : "−",
         label:
           list[i].name +
           " · " +
           (available[i]*5)+" blankets available",
-        color: !available[i] ? "#637583" : "#087662",
+        color: !available[i] ? "#435563" : "#087662",
       })),
     ];
+    const items = rows => rows.map(pin=>`<li>${pin.label}</li>`).join("");
+    locations.innerHTML = `<h3>Shelters</h3><ul>${items(pins.slice(0,needs.length))}</ul>
+      <h3>Collection points</h3><ul>${items(pins.slice(needs.length))}</ul>`;
+    if (!locations.hidden) return;
     if (fallback || !window.L) {
+      plot.classList.toggle("location-list",compact.matches);
+      if (compact.matches) {
+        detail.textContent = "Map unavailable. Showing shelters and collection points.";
+        plot.innerHTML = pins.map(({label})=>`<div>${label}</div>`).join("");
+        return;
+      }
       detail.textContent="Coordinate view · Select a point for details.";
       plot.innerHTML = pins
         .map(
-          ({ p, label, color }, i) =>
-            `<button title="${label}" aria-label="${label}" style="background:${color};left:${7 + (p[1] - 77.339) * 870}%;top:${8 + (23.274 - p[0]) * 880}%" onclick="detail.textContent=this.title">${i + 1}</button>`,
+          ({ p, label, color, symbol }) =>
+            `<button class="pin ${symbol==="S"?"shelter":"point"}" title="${label}" aria-label="${label}" style="--pin:${color};left:${7 + (p[1] - 77.339) * 870}%;top:${8 + (23.274 - p[0]) * 880}%" onclick="detail.textContent=this.title">${symbol}</button>`,
         )
         .join("");
       return;
     }
     if (cityMap) cityMap.invalidateSize();
     if (!cityMap) {
+      plot.classList.remove("location-list");
       plot.replaceChildren();
-      cityMap = L.map(plot, { scrollWheelZoom: false }).fitBounds(
+      cityMap = L.map(plot, { scrollWheelZoom:false, zoomAnimation:false, fadeAnimation:false,
+        markerZoomAnimation:false, inertia:!document.documentElement.classList.contains("quiet") }).fitBounds(
         pins.map((x) => x.p),
         { padding: [24, 24] },
       );
@@ -845,23 +1333,29 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
       detail.textContent =
         "Select a marker for details. Dashed line shows direct distance.";
     }
+    const focusedPin = plot.contains(document.activeElement) ? document.activeElement.id : "";
     group.clearLayers();
     if (near)
       L.polyline([near.p, shelters[best.i]], {
         color: "#134a42",
         dashArray: "6 7",
       }).addTo(group);
-    pins.forEach(({ p, label, color }) =>
-      L.circleMarker(p, {
-        radius: 10,
-        color: "white",
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 1,
-      })
-        .bindPopup(label)
-        .addTo(group),
-    );
+    pins.forEach(({ p, label, color, symbol }) => {
+      const icon = L.divIcon({className:"pin "+(symbol==="S"?"shelter":"point"),
+        iconSize:[30,30],html:symbol,popupAnchor:[0,-15]});
+      const marker = L.marker(p,{icon,title:label,riseOnHover:true}).bindPopup(label).addTo(group);
+      const element = marker.getElement();
+      element.style.setProperty("--pin",color);
+      element.id = "pin-"+p.join("-");
+      element.setAttribute("aria-label",label);
+      element.addEventListener("keydown",event=>{
+        if (event.key === " ") {
+          event.preventDefault();
+          marker.togglePopup();
+        }
+      });
+      if (element.id === focusedPin) element.focus({preventScroll:true});
+    });
   }
   async function weather() {
     if (pending) return;

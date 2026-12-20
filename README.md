@@ -16,6 +16,14 @@ Use the sidebar on desktop or the bottom bar on mobile. Select the WarmLink logo
 4. Choose **Shelter desk** and open **Confirm deliveries** to confirm the bundle. Switch to **Donor → Donation receipts** to see five of ten delivered.
 5. Under **Shelter desk → Shelter requests**, set the highlighted shelter’s outstanding request to zero. Check the next destination. A request cannot drop below the quantity awaiting confirmation.
 
+## Accessibility
+
+Open **Accessibility** in the header (the person icon on a phone) to choose 100%, 125% or 150% text, high contrast and reduced motion. Changes apply immediately and stay in this browser when storage is available. **Reset** inside Accessibility restores display defaults without clearing donations. WarmLink also respects your device’s reduced motion setting.
+
+- Press Tab at the start of the page to reach **Skip to main content**. Press Enter to move to the current page heading.
+- On **Relief map**, choose **List view** to read all shelter temperatures, outstanding unassigned quantities and available blankets by collection point. Select **Map view** to return. Escape closes the full-screen map or the accessibility dialog.
+- Pickup and confirmation buttons include the bundle number in their accessible name. When an action removes a button, focus stays with its card, a nearby card or the empty list message.
+
 ## Run the shared local version
 
 Install Node.js 22 or 24. In the project folder run
