@@ -8,11 +8,13 @@ Built by **Syntax Heist** for Winter Hacks 2026 · Blanket Run
 
 Use sample aliases only. The role selector simulates identities.
 
-1. Choose **Donor**. Record 10 blankets at MP Nagar. The shortage falls from 15 to five. Save the receipt ID.
-2. Choose **Karan**. Under Dispatch & requests, claim one new bundle bearing that ID. Switch to **Vansh** to see the reservation.
-3. Return to **Karan** and select **Mark dropped off**. The five blankets remain reserved.
-4. Choose **Shelter desk** and confirm the bundle. Check the donor receipt for five of ten delivered.
-5. Set the highlighted shelter’s outstanding request to zero. Check the next destination. A request cannot drop below the quantity awaiting confirmation.
+Use the sidebar on desktop or the bottom bar on mobile. Select the WarmLink logo to return to the current dashboard. Browser Back and Forward revisit the demo role and page for each navigation step.
+
+1. Choose **Donor** and open **Donate blankets**. Record 10 blankets at MP Nagar. The shortage falls from 15 to five. Save the receipt ID.
+2. Choose **Karan**. Under **Pickups**, claim one new bundle bearing that ID. Switch to **Vansh** and open **Pickups → All** to see the reservation.
+3. Return to **Karan**, open **My pickups** (**Mine** on mobile) and select **Mark dropped off**. The five blankets remain reserved.
+4. Choose **Shelter desk** and open **Confirm deliveries** to confirm the bundle. Switch to **Donor → Donation receipts** to see five of ten delivered.
+5. Under **Shelter desk → Shelter requests**, set the highlighted shelter’s outstanding request to zero. Check the next destination. A request cannot drop below the quantity awaiting confirmation.
 
 ## Run the shared local version
 

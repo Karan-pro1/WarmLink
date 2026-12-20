@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8" /><meta
+<!doctype html><html lang="en"><meta charset="utf-8" /><meta
   name="viewport"
   content="width=device-width,initial-scale=1"
 /><title>WarmLink • Winter dispatch</title>
@@ -86,11 +86,6 @@
     justify-content: start;
     gap: 6vw;
   }
-  main {
-    display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 28px;
-  }
   article {
     background: white;
     padding: 17px;
@@ -108,9 +103,6 @@
     letter-spacing: -0.8px;
     font-size: 21px;
     margin-top: 28px;
-  }
-  aside article {
-    display: block;
   }
   progress {
     width: 100%;
@@ -138,14 +130,6 @@
     width: 85px;
   }
   @media (max-width: 800px) {
-    main {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-    aside {
-      order: -1;
-    }
     section {
       padding: 20px;
     }
@@ -197,20 +181,20 @@
     border-radius: 12px;
     margin: 0 0 10px;
   }
-  nav {
+  #filters {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
     margin-bottom: 14px;
   }
-  nav button {
+  #filters button {
     color: #34564f;
     background: #e1eae6;
     padding: 9px 12px;
     border-radius: 30px;
   }
-  nav button[aria-pressed="true"],
-  nav button:hover {
+  #filters button[aria-pressed="true"],
+  #filters button:hover {
     background: #164f43;
     color: white;
   }
@@ -229,9 +213,6 @@
     background: #edab52;
   }
   @media (max-width: 800px) {
-    aside {
-      order: 1;
-    }
     #stats {
       gap: 12px;
     }
@@ -292,20 +273,67 @@ h1{font-size:clamp(28px,4vw,40px);margin:4px 0 20px}
 #ledger article,#handoffs article{margin:12px 0 0;background:#f5f8f6}
 #chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin:20px 0}
 #msg{z-index:2000}
-#links{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0}
-#links a{color:#146859;font-size:14px;font-weight:650}
-body.coordinator main{grid-template-columns:1fr}
-body.coordinator #sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:10px}
-body.coordinator #atlas,body.coordinator .maplink,body.giver .runlink{display:none}
+#sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}
+#sites article{display:block}
 #priority{background:#fff0db}
 #inbox{border-top:4px solid #edab52}
 #ledger b{color:#13604e}
 button{transition:background .2s}
 @media(max-width:650px){section{padding:18px}#stats>div{min-width:41%}#gift label,#gift button{width:100%;flex:auto}#giving{padding:15px}}
+  :focus-visible {outline:3px solid #bd5615;outline-offset:3px}
+  section :focus-visible {outline-color:#ffcf9e}
+  .skip {position:fixed;top:-100px;left:14px;background:white;padding:12px;z-index:3000}
+  .skip:focus {top:12px}
+  .brand {color:inherit;text-decoration:none;align-items:center;margin-right:auto}
+  header button {background:white;color:#17594d;border:1px solid #dbe4de}
+  header button:hover {background:#e3eee9}
+  #shell {display:grid;grid-template-columns:215px minmax(0,1fr);gap:24px;align-items:start}
+  #menu {position:sticky;top:18px;display:grid;background:white;padding:12px;
+    border:1px solid #dfe6e1;border-radius:18px;max-height:calc(100dvh - 36px);overflow:auto}
+  #menu small {padding:12px 14px 16px;color:#54706b;letter-spacing:1.4px;text-transform:uppercase;font-size:12px}
+  #menu a,.action {display:flex;align-items:center;gap:12px;padding:14px;
+    font-size:15px;font-weight:650;border-radius:11px;text-decoration:none;color:#31544c}
+  #menu svg {width:21px;height:21px;flex:none}
+  #menu a:hover {background:#edf4ef}
+  #menu [aria-current=page],#menu [aria-current=page]:hover,.action {background:#14594c;color:white}
+  #menu a[aria-current] {font-weight:800}
+  .action {padding:12px 16px}
+  .action:hover {background:#103831}
+  #pageTitle {margin-bottom:0;letter-spacing:-1.2px;outline:none}
+  #stats {margin-top:22px}
+  #next {margin-top:16px;background:white;border:1px solid #dfe6e1;border-radius:16px;padding:20px}
+  #next b {font-size:18px}
+  #next span {font-size:15px}
+  #demoBanner {margin-bottom:16px}
+  #demoBanner small {flex:1}
+  #runs,#ledger,#handoffs {overflow-wrap:anywhere}
+  #work h2,#requests h2 {margin:22px 0 14px}
+  #plot {height:clamp(320px,50vh,580px)}
+  @media(max-width:800px) {
+    #shell {display:block}
+    body {padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+    #menu {position:fixed;inset:auto 0 0;z-index:2100;border-radius:18px 18px 0 0;
+      display:flex;flex-wrap:nowrap;gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow:0 -4px 18px #15393312}
+    #menu small {display:none}
+    #menu a {flex:1;flex-direction:column;justify-content:center;gap:5px;
+      padding:9px 1px;font-size:12px;text-align:center;min-width:0;overflow-wrap:anywhere}
+    #menu a:focus-visible {outline-offset:-3px}
+    #msg {bottom:calc(88px + env(safe-area-inset-bottom));right:4%;left:4%}
+    html {scroll-padding-bottom:100px}
+    #next .action {width:100%;justify-content:center}
+  }
+  @media(max-width:560px) {
+    header {gap:8px;padding:12px 0}
+    header label {display:flex;align-items:center;gap:6px;width:100%;justify-content:space-between}
+    header select {flex:1}
+    #chart {grid-template-columns:1fr}
+  }
 </style><link
   rel="stylesheet"
   href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 />
+<a class="skip" href="#pageTitle" onclick="event.preventDefault();document.getElementById('pageTitle').focus()">Skip to main content</a>
 <div id="welcome" hidden style="margin:24px 0">
 <section><small>SYNTAX HEIST　 /　 WINTER HACKS 2026</small>
 <h1>Where should the next five blankets go?</h1>
@@ -313,7 +341,7 @@ button{transition:background .2s}
 <div class="line" style="justify-content:flex-start"><button style="background:#ffd3a1;color:#163c36" onclick="enterDemo('Donor')">Register a donation →</button>
 <button onclick="enterDemo('Karan')">Volunteer dispatch</button><button onclick="enterDemo('Desk')">Shelter desk</button></div>
 </section></div><header>
-  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg>WarmLink</div><button onclick="welcome.hidden=!welcome.hidden;window.scrollTo(0,0)">Quick start</button><label
+  <a class="brand" href="#/dashboard" aria-label="WarmLink dashboard"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg>WarmLink</a><button id="quick" aria-controls="welcome" aria-expanded="false">Quick start</button><label
     >Demo role &nbsp;
     <select id="role">
       <option>Karan</option>
@@ -323,17 +351,25 @@ button{transition:background .2s}
       <option value="Donor">Donor</option><option value="Desk">Shelter desk</option>
     </select></label
   >
-</header><div class="line" style="margin-bottom:16px"><small>Browser demo · Data stays in this tab · Use sample aliases</small><button onclick="sessionStorage.removeItem('warmlink-6');location.reload()">Reset demo</button></div>
+</header><div class="line" id="demoBanner"><small>Browser demo · Data stays in this tab · Use sample aliases</small><button onclick="sessionStorage.removeItem('warmlink-6');location.reload()">Reset demo</button></div>
+<div id="shell">
+<nav id="menu" aria-label="Main navigation"></nav>
+<main>
 <section>
   <small
     >BHOPAL &nbsp; / &nbsp; WINTER RELIEF &nbsp; • &nbsp; DEMO LOCATIONS</small
   >
-  <h1>Blanket dispatch</h1>
-  <div id="stats" class="line"></div>
+  <h1 id="pageTitle" tabindex="-1">Blanket dispatch</h1>
+  <div id="stats" class="line" data-view="dashboard"></div>
 </section>
-<div id="links"><a class="runlink" href="#work">Dispatch &amp; requests ↓</a><a href="#impact">Delivery progress ↓</a><a href="#atlas" class="maplink">Relief map ↓</a></div>
-<div hidden id="inbox"><h2>Confirm handoffs</h2><span>Check the bundle number and destination before confirming. Pending blankets stay reserved.</span><div id="handoffs"></div></div>
-<div hidden id="giving">
+<article id="connection" style="display:none" role="alert"></article>
+<div id="next" class="line" data-view="dashboard">
+  <div><b id="taskTitle"></b><span id="taskDetail"></span></div>
+  <a class="action" id="taskLink"></a>
+</div>
+<div hidden id="inbox" data-view="handoffs"><h2>Confirm handoffs</h2><span>Check the bundle number and destination before confirming. Pending blankets stay reserved.</span><div id="handoffs"></div></div>
+<div hidden id="giving" data-view="donate receipts">
+<div data-view="donate">
 <h2>Register a drop-off</h2>
 <p>Only record blankets already at the collection point. Each bundle contains five blankets.</p>
 <form id="gift" class="line">
@@ -341,9 +377,9 @@ button{transition:background .2s}
 <label>Collection point<select id="place"></select></label>
 <label>Blankets<input type="number" id="quantity" min="5" max="50" step="5" value="10" required></label>
 <button id="submitGift">Record donation</button></form>
-<span>Demo profiles use an alias only. All entries are visible to the team.</span><div id="ledger"></div></div>
-<div id="priority" class="line"></div>
-<article id="connection" style="display:none" role="alert"></article><div id="atlas">
+<span>Demo profiles use an alias only. All entries are visible to the team.</span></div><div id="ledger"></div></div>
+<div id="priority" class="line" data-view="dashboard pickups shelters map"></div>
+<div id="atlas" hidden data-view="map">
   <div class="line">
     <h2>Bhopal relief map</h2>
     <button onclick="weather()">Refresh weather</button>
@@ -359,13 +395,17 @@ button{transition:background .2s}
   </p>
   <b id="suggestion"></b>
 </div>
-<div id="impact"><h2>Delivery progress</h2><p id="summary"></p><div id="chart"></div><span>Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></div><main id="work">
-  <div>
+<div id="impact" data-view="dashboard"><h2>Delivery progress</h2><p id="summary"></p><div id="chart"></div><span>Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></div>
+  <div id="work" hidden data-view="pickups mine">
     <h2>Collection points</h2>
-    <nav id="filters" aria-label="Filter pickups"></nav>
+    <div id="filters" role="group" aria-label="Filter pickups">
+      <button data-filter="all">All</button>
+      <button data-filter="available">Available</button>
+      <button data-filter="delivered">Delivered</button>
+    </div>
     <div id="runs"></div>
   </div>
-  <aside>
+  <div id="requests" hidden data-view="shelters">
     <h2>Shelter requests</h2>
     <div id="sites"></div>
     <small
@@ -373,8 +413,9 @@ button{transition:background .2s}
       uncovered requests break temperature ties. Each pickup is one sealed
       bundle.</small
     >
-  </aside>
+  </div>
 </main>
+</div>
 <footer>
   Syntax Heist &nbsp; / &nbsp; AWS Winter Hacks &nbsp; • &nbsp; Browser demo with
   Cedar authorization
@@ -395,7 +436,7 @@ document.getElementById("welcome").hidden=false;const engine=import('./cedar_was
     try {
 
       const [cedar]=await engine
-      const policies={staticPolicies:"permit(principal, action == Action::\"claim\", resource)\nwhen { context.open && context.needed };\npermit(principal, action == Action::\"deliver\", resource)\nwhen { context.mine && context.needed && !context.done && !context.pending };\npermit(principal, action == Action::\"release\", resource)\nwhen { context.mine && !context.done && !context.pending };\npermit(principal == User::\"Desk\", action == Action::\"update\", resource);\npermit(principal == User::\"Donor\", action == Action::\"donate\", resource);\npermit(principal == User::\"Desk\", action == Action::\"confirm\", resource)\nwhen { context.pending && context.sameSite && context.needed && !context.done };\n"}
+      const policies={staticPolicies:"permit(principal, action == Action::\"claim\", resource)\r\nwhen { context.open && context.needed };\r\npermit(principal, action == Action::\"deliver\", resource)\r\nwhen { context.mine && context.needed && !context.done && !context.pending };\r\npermit(principal, action == Action::\"release\", resource)\r\nwhen { context.mine && !context.done && !context.pending };\r\npermit(principal == User::\"Desk\", action == Action::\"update\", resource);\r\npermit(principal == User::\"Donor\", action == Action::\"donate\", resource);\r\npermit(principal == User::\"Desk\", action == Action::\"confirm\", resource)\r\nwhen { context.pending && context.sameSite && context.needed && !context.done };\r\n"}
       function seed() {
   return {
     sites: [
@@ -496,7 +537,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
         notify(
           res.ok
             ? {
-                claim: "Pickup reserved",donate:"Donation recorded",
+                claim: "Pickup reserved. Open My pickups to manage it.",donate:"Donation recorded",
                 release: "Bundle released",
                 deliver: "Awaiting shelter confirmation",confirm:"Shelter confirmed five blankets",
                 update: "Demand updated. Surplus slots released.",
@@ -518,9 +559,110 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     sync({ action, id, site, user: role.value, need });
   }
 
-  const welcome=document.getElementById('welcome')
-  function enterDemo(user){welcome.hidden=true;role.value=user;role.onchange()}
-  role.onchange = () => {filter="All";render();requestAnimationFrame(()=>cityMap?.invalidateSize())};
+  const welcome = document.getElementById("welcome");
+  const menu = document.getElementById("menu");
+  const pageTitle = document.getElementById("pageTitle");
+  const pages = {
+    dashboard: ["Dashboard","Home","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+    pickups: ["Pickups","Pickups","M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"],
+    mine: ["My pickups","Mine","M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6"],
+    shelters: ["Shelter requests","Shelters","M2 11l10-8 10 8 M5 9v12h14V9 M10 21v-7h4v7"],
+    map: ["Relief map","Map","M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"],
+    donate: ["Donate blankets","Donate","M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z"],
+    receipts: ["Donation receipts","Receipts","M5 3h14v18l-4-2-3 2-3-2-4 2z M9 8h6 M9 13h6"],
+    handoffs: ["Confirm deliveries","Confirm","M4 12l5 5L20 6"],
+  };
+  const menus = {
+    Volunteer: ["dashboard","pickups","mine","shelters","map"],
+    Donor: ["dashboard","donate","receipts","map"],
+    Desk: ["dashboard","handoffs","shelters"],
+  };
+  const compact = matchMedia("(max-width:800px)");
+  let view, filter = "all";
+  function updateMenuLabels() {
+    for (const link of menu.querySelectorAll("a")) {
+      const [full,short] = pages[link.dataset.page];
+      const label = compact.matches ? short : full;
+      link.lastChild.textContent = label;
+      link.setAttribute("aria-label",full.toLowerCase().includes(label.toLowerCase()) ? full : label+" · "+full);
+    }
+  }
+  compact.onchange = updateMenuLabels;
+  function setWelcome(open) {
+    welcome.hidden = !open;
+    quick.setAttribute("aria-expanded",open);
+    if (open) {
+      window.scrollTo(0,0);
+      welcome.querySelector("button").focus({preventScroll:true});
+    }
+  }
+  quick.onclick = () => setWelcome(welcome.hidden);
+  function enterDemo(user) {
+    role.value = user;
+    const start = user === "Donor" ? "donate" : user === "Desk" ? "handoffs" : "pickups";
+    navigate(start);
+  }
+  function navigate(path) {
+    if (location.hash === "#/"+path) showPage();
+    else location.hash = "/"+path;
+  }
+  role.onchange = () => navigate("dashboard");
+  filters.onclick = event => {
+    const key = event.target.dataset.filter;
+    if (key) navigate(key === "all" ? "pickups" : "pickups/"+key);
+  };
+  function showPage(initial = false) {
+    const group = role.value === "Desk" || role.value === "Donor" ? role.value : "Volunteer";
+    const items = menus[group];
+    const path = location.hash.slice(2);
+    const filtered = /^pickups\/(available|delivered)$/.exec(path);
+    const requested = filtered ? "pickups" : path;
+    view = items.includes(requested) ? requested : "dashboard";
+    if (view === "pickups") filter = filtered?.[1] || "all";
+    const current = view === "pickups" ? path : view;
+    history.replaceState({user:role.value}, "", "#/"+current);
+    if (menu.dataset.group !== group) {
+      menu.dataset.group = group;
+      menu.innerHTML = `<small>${group === "Desk" ? "Shelter desk" : group}</small>` +
+        items.map(key => `<a data-page="${key}" href="#/${key}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${pages[key][2]}"/></svg> </a>`).join("");
+      updateMenuLabels();
+    }
+    for (const link of menu.querySelectorAll("a")) {
+      if (link.dataset.page === view) link.setAttribute("aria-current","page");
+      else link.removeAttribute("aria-current");
+      if (link.dataset.page === "pickups") link.hash = "/pickups" + (filter === "all" ? "" : "/"+filter);
+    }
+    for (const panel of document.querySelectorAll("[data-view]")) {
+      panel.hidden = !panel.dataset.view.split(" ").includes(view);
+    }
+    filters.hidden = view !== "pickups";
+    pageTitle.textContent = view === "dashboard"
+      ? {Volunteer:"Blanket dispatch",Donor:"Donation desk",Desk:"Shelter coordination"}[group]
+      : pages[view][0];
+    document.title = pageTitle.textContent + " · WarmLink";
+    if (!initial || current !== "dashboard") setWelcome(false);
+    quick.setAttribute("aria-expanded",!welcome.hidden);
+    render();
+    if (!initial && (filters.hidden || !filters.contains(document.activeElement))) {
+      window.scrollTo(0,0);
+      pageTitle.focus({preventScroll:true});
+    }
+  }
+  function restorePage(initial) {
+    const user = history.state?.user;
+    if ([...role.options].some(option => option.value === user)) role.value = user;
+    showPage(initial);
+  }
+  window.addEventListener("hashchange", () => restorePage(false));
+  document.querySelectorAll("#menu,.brand").forEach(element => element.addEventListener("click",event => {
+    const link = event.target.closest("a");
+    if (link?.hash === location.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      event.preventDefault();
+      showPage();
+    }
+  }));
   let token;
   gift.oninput=()=>token=null;
   gift.onsubmit=async e=>{
@@ -531,7 +673,6 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     try{await sync({action:"donate",user:role.value,site:0,id:Number(place.value),need:Number(quantity.value),alias:nickname.value.trim(),receipt:token})}
     finally{submitGift.disabled=false}
   };
-  let filter = "All";
   function render() {
     if(!state)return;
     const user = role.value,
@@ -547,14 +688,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
       }))
       .sort((a, b) => a.temp - b.temp || b.need - b.held - (a.need - a.held));
     const donor=user==="Donor";
-    document.body.classList.toggle("coordinator",desk);
-    document.body.classList.toggle("giver",donor);
-    inbox.hidden=!desk;
     handoffs.innerHTML=list.map((r,i)=>r.pending?`<article><div><b>Bundle B${i+1} · ${state.sites[r.site].name}</b><span>5 blankets from ${r.name} · ${r.owner} ${r.receipt?"· #"+r.receipt.slice(0,8):""}</span></div><button onclick="act('confirm',${i},${r.site})">Confirm receipt</button></article>`:"").join("")||"<p>No handoffs waiting.</p>";
-    giving.hidden=!donor;
-    document.querySelector("main").hidden=donor;
-    runs.parentElement.hidden=desk;
-    document.querySelector("header ~ section h1").textContent=donor?"Donation desk":desk?"Shelter coordination":"Blanket dispatch";
     if(!place.options.length)list.slice(0,6).forEach((r,i)=>place.add(new Option(r.name,i)));
     const entries=new Map();
     for(const r of list)if(r.receipt){
@@ -575,7 +709,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     document.getElementById("summary").textContent=delivered+" of "+total+" requested blankets delivered · "+entries.size+" new drop-offs · "+(list.length-6)*5+" blankets added";
     chart.innerHTML=needs.map(x=>`<div><b>${x.name}</b><div class="track"><i style="width:${100*x.sent/(x.sent+x.need||1)}%"></i><u style="width:${100*x.held/(x.sent+x.need||1)}%"></u></div><span>${x.sent} delivered · ${x.held} reserved · ${x.need-x.held} open</span></div>`).join("");
     const best = needs.find((x) => x.need > x.held);
-    try {draw(needs,best,list)} catch(error){
+    if (view === "map") try {draw(needs,best,list)} catch(error){
       console.warn(error);
       try {cityMap?.remove()}catch{}
       cityMap=null;
@@ -586,17 +720,30 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     const shortfall = Math.max(0, gap - stock);
     priority.innerHTML = `<div><b>${!gap ? "All requests covered" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
     const groups = {
-      All: () => true,
-      Available: (r) => !r.owner,
-      "My pickups": (r) => r.owner === user && !r.done,
-      Delivered: (r) => r.done,
+      all: () => true,
+      available: r => !r.owner,
+      mine: r => r.owner === user && !r.done,
+      delivered: r => r.done,
     };
-    filters.innerHTML = Object.keys(groups)
-      .map(
-        (k) =>
-          `<button aria-pressed="${k === filter}" onclick="filter=this.dataset.key;render()" data-key="${k}">${k} · ${list.filter(groups[k]).length}</button>`,
-      )
-      .join("");
+    const active = list.filter(groups.mine);
+    const waiting = list.filter(r => r.pending).length;
+    function task(title, detail, label, target) {
+      taskTitle.textContent = title;
+      taskDetail.textContent = detail;
+      taskLink.textContent = label;
+      taskLink.href = "#/"+target;
+    }
+    if (donor) task("Have blankets to give?", "Record blankets already at a collection point.", "Record donation →", "donate");
+    else if (desk && waiting) task("Deliveries awaiting confirmation", waiting*5+" blankets across "+waiting+" pending deliveries.", "Review deliveries →", "handoffs");
+    else if (desk) task("No deliveries waiting", "Keep the number of blankets each shelter needs up to date.", "Manage requests →", "shelters");
+    else if (active.length) task("Your active pickups", active.length*5+" blankets reserved · "+active.filter(r=>r.pending).length*5+" awaiting confirmation", "View my pickups →", "mine");
+    else if (best && stock) task("Ready for a pickup?", "Choose a collection point for a bundle of five blankets.", "Find a pickup →", "pickups/available");
+    else task("No pickups needed right now", "Check current requests at each shelter.", "View shelters →", "shelters");
+    for (const button of filters.children) {
+      const key = button.dataset.filter;
+      button.setAttribute("aria-pressed",key === filter);
+      button.textContent = key[0].toUpperCase()+key.slice(1)+" · "+list.filter(groups[key]).length;
+    }
     stats.innerHTML = [
       [list.filter((r) => !r.owner).length * 5, "Available"],
       [list.filter((r) => r.owner && !r.done).length * 5, "Reserved"],
@@ -616,7 +763,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     runs.innerHTML =
       list
         .map((r, i) =>
-          !groups[filter](r)
+          !groups[view === "mine" ? "mine" : filter](r)
             ? ""
             : `<article><div><b>B${i+1} · ${r.name}</b> ${r.receipt?"· #"+r.receipt.slice(0,8):""}<span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.pending ? "Awaiting shelter confirmation" : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Mark dropped off</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk && !donor ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
         )
@@ -682,6 +829,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
         .join("");
       return;
     }
+    if (cityMap) cityMap.invalidateSize();
     if (!cityMap) {
       plot.replaceChildren();
       cityMap = L.map(plot, { scrollWheelZoom: false }).fitBounds(
@@ -758,6 +906,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     if (state) render();
   };
   document.head.append(script);
+  restorePage(true);
   weather();
   setInterval(weather, 900000);
   sync();
