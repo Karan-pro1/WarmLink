@@ -12,9 +12,13 @@ Use the sidebar on desktop or the bottom bar on mobile. Select the WarmLink logo
 
 1. Choose **Donor** and open **Donate blankets**. Record 10 blankets at MP Nagar. The shortage falls from 15 to five. Save the receipt ID.
 2. Choose **Karan**. Under **Pickups**, claim one new bundle bearing that ID. Switch to **Vansh** and open **Pickups → All** to see the reservation.
-3. Return to **Karan**, open **My pickups** (**Mine** on mobile) and select **Mark dropped off**. The five blankets remain reserved.
+3. Return to **Karan**, open **My pickups** (**Mine** on mobile) and select **Picked up**, then **Mark dropped off**. The five blankets remain reserved.
 4. Choose **Shelter desk** and open **Confirm deliveries** to confirm the bundle. Switch to **Donor → Donation receipts** to see five of ten delivered.
 5. Under **Shelter desk → Shelter requests**, set the highlighted shelter’s outstanding request to zero. Check the next destination. A request cannot drop below the quantity awaiting confirmation.
+
+## Test a mid-route closure
+
+On the dashboard, click **Run dispatch test** to run two sequential claims and a redirect on a disposable board. For an interactive version, claim B1 under **Pickups**, open **My pickups** and choose **Picked up**. Remember its destination. Under **Shelter desk → Shelter requests**, set that destination to 0 and click Update. B1 stays with its volunteer. Switch back and use **Redirect** on the dashboard. Drop it off from **My pickups**, then confirm under **Shelter desk → Confirm deliveries**. If no shelter needs it, confirm return only after bringing it back. The test suite also sends concurrent HTTP requests to a temporary server.
 
 ## Run the shared local version
 
@@ -49,7 +53,7 @@ flowchart TD
 - Each bundle contains five blankets. Unassigned demand equals outstanding requests minus reservations, including pending handoffs. Shortage subtracts available inventory from unassigned demand, floored at zero.
 - The interface suggests the coldest shelter with open demand. Larger unmet requests break temperature ties, followed by original order. Distance is approximate straight-line distance. Volunteers can choose another pickup.
 - Open-Meteo estimates refresh every 15 minutes. Missing or stale readings trigger labeled samples. Leaflet uses OpenStreetMap tiles. If Leaflet fails to load, numbered coordinates remain selectable.
-- When demand falls, pending bundles stay locked. Earlier unsubmitted bundles by list order keep the remaining slots. Surplus reservations return to stock.
+- When demand falls, pending bundles stay locked. Carried bundles take priority over uncollected reservations, then list order breaks ties. Excess uncollected reservations return to stock. Carried bundles stay with their owner until redirected or physically returned. Reserved includes those awaiting redirection.
 
 ## Static demo and limitations
 

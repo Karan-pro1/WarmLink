@@ -29,16 +29,18 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     !r ||
     !t ||
     !["Karan", "Vansh", "Dhruv", "Satyam", "Desk", "Donor"].includes(user) ||
-    !["confirm","donate","update", "claim", "deliver", "release"].includes(action)
+    !["pickup","redirect","return","confirm","donate","update", "claim", "deliver", "release"].includes(action)
   )
     return false;
   const reserved =
     s.runs.filter((x) => x.site === site && !x.done && x !== r).length * 5;
   const context = {
+    carrying: !!r.carrying,
+    stranded: !!r.carrying && r.site === null && r.owner === user,
     open: !r.owner && !["Desk","Donor"].includes(user),
     pending: !!r.pending, sameSite: r.site === site,
     mine: r.owner === user && r.site === site,
-    needed: action === "claim" ? t.need - reserved >= 5 : t.need >= 5,
+    needed: ["claim","redirect"].includes(action) ? t.need - reserved >= 5 : t.need >= 5,
     done: r.done,
   };
   const result = cedar.isAuthorized({
@@ -65,9 +67,9 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     if(need<locked*5)return false;
     t.need = need;
     let slots = need / 5 - locked;
-    for (const x of s.runs)
+    for (const x of [...s.runs].sort((a,b)=>Number(!!b.carrying)-Number(!!a.carrying)))
       if (x.site === site && !x.done && !x.pending && slots-- <= 0) {
-        x.owner = null;
+        if (!x.carrying) x.owner = null;
         x.site = null;
       }
   }
@@ -75,11 +77,14 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     r.owner = user;
     r.site = site;
   }
+  if (action === "pickup") r.carrying=true;
+  if (action === "redirect") r.site=site;
+  if (action === "return") { r.carrying=false; r.owner=null; }
   if (action === "release") {
     r.owner = null;
     r.site = null;
   }
-  if (action === "deliver") r.pending=true;
+  if (action === "deliver") { r.pending=true; r.carrying=false; }
   if (action === "confirm") {
     r.pending=false;
     r.confirmedAt=new Date().toISOString();
@@ -88,12 +93,22 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
   }
   return true;
 }
-module.exports = { seed, change };
-if (require.main === module) {
-  let state = fs.existsSync("state.json")
-    ? JSON.parse(fs.readFileSync("state.json"))
+function replay() {
+  const board=seed();
+  const attempt=(action,user,site=0,need)=>change(board,{action,user,site,need,id:0});
+  const first=attempt("claim","Karan"), second=attempt("claim","Vansh");
+  const picked=attempt("pickup","Karan"), closed=attempt("update","Desk",0,0);
+  const held=board.runs[0].owner==="Karan" && board.runs[0].site===null;
+  const redirected=attempt("redirect","Karan",1);
+  return {first,second,picked,closed,held,redirected};
+}
+module.exports = { seed, change, replay };
+function createServer(directory) {
+  const file = require("node:path").join(directory,"state.json");
+  let state = fs.existsSync(file)
+    ? JSON.parse(fs.readFileSync(file))
     : seed();
-  http
+  return http
     .createServer(async (req, res) => {
       res.setHeader("Cache-Control", "no-store");
       if (req.url === "/") {
@@ -105,6 +120,7 @@ if (require.main === module) {
         return res.end(fs.readFileSync("index.html"));
       }
       res.setHeader("Content-Type", "application/json");
+      if (req.url === "/replay") return res.end(JSON.stringify(replay()));
       if (req.url !== "/api") {
         res.writeHead(404);
         return res.end();
@@ -120,8 +136,8 @@ if (require.main === module) {
           const next = structuredClone(state);
           if (!change(next, JSON.parse(body))) res.statusCode = 409;
           else {
-            fs.writeFileSync("state.tmp", JSON.stringify(next));
-            fs.renameSync("state.tmp", "state.json");
+            fs.writeFileSync(file+".tmp", JSON.stringify(next));
+            fs.renameSync(file+".tmp", file);
             state = next;
           }
         } catch {
@@ -129,6 +145,9 @@ if (require.main === module) {
         }
       }
       res.end(JSON.stringify(state));
-    })
-    .listen(3000, "127.0.0.1", () => console.log("Open http://127.0.0.1:3000"));
+    });
+}
+module.exports.createServer=createServer;
+if (require.main === module) {
+  createServer(__dirname).listen(3000, "127.0.0.1", () => console.log("Open http://127.0.0.1:3000"));
 }

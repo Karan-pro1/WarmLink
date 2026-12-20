@@ -367,6 +367,11 @@ button{transition:background .2s}
   <div><b id="taskTitle"></b><span id="taskDetail"></span></div>
   <a class="action" id="taskLink"></a>
 </div>
+<article data-view="dashboard" style="flex-wrap:wrap;background:#e1f1ea">
+<div><b>Two volunteers, one bundle</b><span>Test Cedar on a separate sample board. Your inventory stays unchanged.</span></div>
+<button onclick="showReplay()">Run dispatch test</button>
+<div id="proof" role="status" style="flex-basis:100%;line-height:1.6" hidden></div></article>
+<div id="reroutes" role="status"></div>
 <div hidden id="inbox" data-view="handoffs"><h2>Confirm handoffs</h2><span>Check the bundle number and destination before confirming. Pending blankets stay reserved.</span><div id="handoffs"></div></div>
 <div hidden id="giving" data-view="donate receipts">
 <div data-view="donate">
@@ -436,7 +441,7 @@ document.getElementById("welcome").hidden=false;const engine=import('./cedar_was
     try {
 
       const [cedar]=await engine
-      const policies={staticPolicies:"permit(principal, action == Action::\"claim\", resource)\r\nwhen { context.open && context.needed };\r\npermit(principal, action == Action::\"deliver\", resource)\r\nwhen { context.mine && context.needed && !context.done && !context.pending };\r\npermit(principal, action == Action::\"release\", resource)\r\nwhen { context.mine && !context.done && !context.pending };\r\npermit(principal == User::\"Desk\", action == Action::\"update\", resource);\r\npermit(principal == User::\"Donor\", action == Action::\"donate\", resource);\r\npermit(principal == User::\"Desk\", action == Action::\"confirm\", resource)\r\nwhen { context.pending && context.sameSite && context.needed && !context.done };\r\n"}
+      const policies={staticPolicies:"permit(principal, action == Action::\"claim\", resource)\r\nwhen { context.open && context.needed };\r\npermit(principal, action == Action::\"deliver\", resource)\r\nwhen { context.mine && context.carrying && context.needed && !context.done && !context.pending };\r\npermit(principal, action == Action::\"release\", resource)\r\nwhen { context.mine && !context.carrying && !context.done && !context.pending };\r\npermit(principal == User::\"Desk\", action == Action::\"update\", resource);\r\npermit(principal == User::\"Donor\", action == Action::\"donate\", resource);\r\npermit(principal == User::\"Desk\", action == Action::\"confirm\", resource)\r\nwhen { context.pending && context.sameSite && context.needed && !context.done };\r\n\r\npermit(principal, action == Action::\"pickup\", resource)\r\nwhen { context.mine && !context.carrying && !context.pending && !context.done && context.needed };\r\npermit(principal, action == Action::\"redirect\", resource)\r\nwhen { context.stranded && context.needed };\r\npermit(principal, action == Action::\"return\", resource)\r\nwhen { context.stranded };\r\n"}
       function seed() {
   return {
     sites: [
@@ -463,16 +468,18 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     !r ||
     !t ||
     !["Karan", "Vansh", "Dhruv", "Satyam", "Desk", "Donor"].includes(user) ||
-    !["confirm","donate","update", "claim", "deliver", "release"].includes(action)
+    !["pickup","redirect","return","confirm","donate","update", "claim", "deliver", "release"].includes(action)
   )
     return false;
   const reserved =
     s.runs.filter((x) => x.site === site && !x.done && x !== r).length * 5;
   const context = {
+    carrying: !!r.carrying,
+    stranded: !!r.carrying && r.site === null && r.owner === user,
     open: !r.owner && !["Desk","Donor"].includes(user),
     pending: !!r.pending, sameSite: r.site === site,
     mine: r.owner === user && r.site === site,
-    needed: action === "claim" ? t.need - reserved >= 5 : t.need >= 5,
+    needed: ["claim","redirect"].includes(action) ? t.need - reserved >= 5 : t.need >= 5,
     done: r.done,
   };
   const result = cedar.isAuthorized({
@@ -499,9 +506,9 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     if(need<locked*5)return false;
     t.need = need;
     let slots = need / 5 - locked;
-    for (const x of s.runs)
+    for (const x of [...s.runs].sort((a,b)=>Number(!!b.carrying)-Number(!!a.carrying)))
       if (x.site === site && !x.done && !x.pending && slots-- <= 0) {
-        x.owner = null;
+        if (!x.carrying) x.owner = null;
         x.site = null;
       }
   }
@@ -509,11 +516,14 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     r.owner = user;
     r.site = site;
   }
+  if (action === "pickup") r.carrying=true;
+  if (action === "redirect") r.site=site;
+  if (action === "return") { r.carrying=false; r.owner=null; }
   if (action === "release") {
     r.owner = null;
     r.site = null;
   }
-  if (action === "deliver") r.pending=true;
+  if (action === "deliver") { r.pending=true; r.carrying=false; }
   if (action === "confirm") {
     r.pending=false;
     r.confirmedAt=new Date().toISOString();
@@ -522,7 +532,17 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
   }
   return true;
 }
+function replay() {
+  const board=seed();
+  const attempt=(action,user,site=0,need)=>change(board,{action,user,site,need,id:0});
+  const first=attempt("claim","Karan"), second=attempt("claim","Vansh");
+  const picked=attempt("pickup","Karan"), closed=attempt("update","Desk",0,0);
+  const held=board.runs[0].owner==="Karan" && board.runs[0].site===null;
+  const redirected=attempt("redirect","Karan",1);
+  return {first,second,picked,closed,held,redirected};
+}
 
+      if(data==="replay")return replay()
       const key='warmlink-6'
       const snapshot=JSON.parse(sessionStorage.getItem(key)||'null')||seed()
       const ok=!data||change(snapshot,data)
@@ -537,6 +557,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
         notify(
           res.ok
             ? {
+                pickup:"Bundle collected",redirect:"Destination updated",return:"Returned to collection point",
                 claim: "Pickup reserved. Open My pickups to manage it.",donate:"Donation recorded",
                 release: "Bundle released",
                 deliver: "Awaiting shelter confirmation",confirm:"Shelter confirmed five blankets",
@@ -554,6 +575,16 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
       else statusBox.textContent='Demo could not load. Serve over HTTP and allow session storage. '+err.message;
       if(!state)document.getElementById("detail").textContent="Waiting for the local dispatch server.";
     }
+  }
+  async function showReplay(){
+    proof.hidden=false;
+    proof.textContent="Checking policies…";
+    const result=await sync("replay");
+    if(!result){proof.textContent="Test unavailable. Check the connection.";return}
+    const {first,second,picked,closed,held,redirected}=result;
+    proof.innerHTML=first && !second && picked && closed && held && redirected
+      ? "<b>1 · Karan claims B1. Cedar denies Vansh’s second claim.</b><br>2 · Karan collects five blankets. Railway closes its request. B1 stays with Karan.<br>3 · Karan redirects B1 to Lake. One owner, five blankets still in transit."
+      : "Unexpected policy result. Check the dispatch rules.";
   }
   function act(action, id, site, need) {
     sync({ action, id, site, user: role.value, need });
@@ -717,8 +748,13 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     }
     const gap = needs.reduce((n, x) => n + x.need - x.held, 0);
     const stock = list.filter((r) => !r.owner).length * 5;
-    const shortfall = Math.max(0, gap - stock);
-    priority.innerHTML = `<div><b>${!gap ? "All requests covered" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
+    const diverted=list.filter(r=>r.carrying && r.site===null);
+    const shortfall = Math.max(0, gap - stock - diverted.length*5);
+    reroutes.innerHTML=list.map((r,i)=>r.carrying && r.site===null ?
+      `<article style="background:#fff0db"><div><b>B${i+1} · Destination closed</b><span>${r.owner} still has five blankets from ${r.name}. ${best?"Choose the next shelter.":"Return them to the collection point."}</span></div>
+      ${user===r.owner?`<div>${best?`<button onclick="act('redirect',${i},${best.i})">Redirect to ${best.name}</button>`:""} <button onclick="if(confirm('Already returned to ${r.name}?'))act('return',${i},0)">Confirm physical return</button></div>`:""}</article>`:"").join("");
+
+    priority.innerHTML = `<div><b>${!gap ? "All requests covered" : diverted.length ? "Redirect carried bundles first" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : diverted.length ? "See the destination change above." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
     const groups = {
       all: () => true,
       available: r => !r.owner,
@@ -765,7 +801,7 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
         .map((r, i) =>
           !groups[view === "mine" ? "mine" : filter](r)
             ? ""
-            : `<article><div><b>B${i+1} · ${r.name}</b> ${r.receipt?"· #"+r.receipt.slice(0,8):""}<span>5 blankets → ${r.owner ? state.sites[r.site].name : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.pending ? "Awaiting shelter confirmation" : r.owner === user ? `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('deliver',${i},${r.site})">Mark dropped off</button></div>` : r.owner ? "Reserved · " + r.owner : best && !desk && !donor ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
+            : `<article><div><b>B${i+1} · ${r.name}</b> ${r.receipt?"· #"+r.receipt.slice(0,8):""}<span>5 blankets → ${r.owner ? (state.sites[r.site]?.name || "Needs redirect") : best?.name || "No open requests"}</span></div>${r.done ? "✓ Delivered · " + r.owner : r.pending ? "Awaiting shelter confirmation" : r.carrying && r.site===null ? "In transit · " + r.owner : r.owner === user ? r.carrying ? `<button onclick="act('deliver',${i},${r.site})">Mark dropped off</button>` : `<div><button onclick="act('release',${i},${r.site})">Release</button> <button onclick="act('pickup',${i},${r.site})">Picked up</button></div>` : r.owner ? (r.carrying?"In transit · ":"Reserved · ") + r.owner : best && !desk && !donor ? `<button onclick="act('claim',${i},${best.i})">Claim pickup</button>` : "Available"}</article>`,
         )
         .join("") || "<article>No pickups in this view.</article>";
   }
