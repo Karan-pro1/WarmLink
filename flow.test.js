@@ -39,6 +39,16 @@ const a={action:"claim",id:6,site:0,user:"Donor"}
 assert(!change(s,a));a.user="Karan";assert(change(s,a))
 assert(change(s,{...a,action:"pickup"}));assert(change(s,{...a,action:"deliver"}));assert.equal(s.runs[7].owner,null)
 })
+test("Hindi donor aliases accept vowel signs and digits while preserving the length and character limits", () => {
+  const board = seed();
+  const donate = alias => change(board, {
+    action:"donate", id:0, site:0, user:"Donor", need:5, alias,
+    receipt:"12345678-1234-1234-1234-123456789012"
+  });
+  for (const alias of ["िनाम", "टीम<>", "अ".repeat(31)]) assert(!donate(alias));
+  assert(donate("टीम किरण २"));
+  assert.equal(board.runs.at(-1).alias, "टीम किरण २");
+});
 test("Existing deliveries survive a new handoff and a demand reduction",()=>{
  const s=seed()
  Object.assign(s.runs[0],{owner:"Karan",site:0,done:true})

@@ -10,6 +10,8 @@ Built by **Syntax Heist** for Winter Hacks 2026 · Blanket Run
 
 ## Try it in two minutes
 
+Use **हिन्दी** or **English** in the header to switch languages. The moon and sun buttons switch between dark and light mode. WarmLink starts in English and follows your device’s color setting until you choose a theme. Your browser remembers both choices when local storage is available. You can enter a sample donor alias in either Hindi or English.
+
 Choose **Donor**, **Volunteer** or **Shelter desk** on the welcome screen. Volunteers then choose a demo name. Each name shows its active pickup count. These are simulated identities. Use sample aliases only.
 
 Each role has a three-step guide on first use in a tab. Use its shortcut to start a task or choose **Skip to dashboard**. Reopen the guide with **How it works** (the question mark on phones). Use **Switch role** to change roles without clearing the board, or **Continue as** to return to your current task.
@@ -72,6 +74,8 @@ flowchart TD
 ## Static demo and limitations
 
 Run `node build-demo.js` after changing the source. The generated docs folder is ready for GitHub Pages on main. The browser runs Cedar WebAssembly against session storage. Each tab is independent. Reset demo clears that tab. Use the Node version for shared reservations.
+
+For the optional browser test, make Playwright available to Node and run `node preferences.smoke.cjs` after building the demo. Set `CHROME_PATH` to the path to Chrome if needed. It checks language and theme preferences, mobile layout, Hindi aliases and all three roles with external requests blocked.
 
 This is a prototype with fictional locations, demo roles and sample stock. Neither version authenticates identities. Browser-side checks demonstrate policy logic only. No cloud deployment, AWS account or cloud keys are required for local use. Production would need authenticated users, shelter membership checks, a transactional database and independent delivery evidence.
 

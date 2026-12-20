@@ -23,17 +23,19 @@ const result=(html.slice(0,start)+adapter+html.slice(end))
 .replace('<script>',`<script>
 const engine=import('./cedar_wasm.js').then(async lib=>{await lib.default();return [lib]})
 `)
-.replace(/else statusBox.innerHTML=.*?;/,"else statusBox.textContent='Demo could not load. Serve over HTTP and allow session storage. '+err.message;")
-.replace('</header>',`</header><div class="line" id="demoBanner"><small>Browser demo · Data stays in this tab · Use sample aliases</small><button id="resetDemo">Reset demo</button></div>`)
-.replace('</script>',`
+.replace(/else statusBox.innerHTML=.*?;/,"else statusBox.textContent=t('Demo could not load. Serve over HTTP and allow session storage.', 'डेमो लोड नहीं हुआ। HTTP पर खोलें और सेशन स्टोरेज की अनुमति दें।');")
+.replace('</header>',`</header><div class="line" id="demoBanner"><small data-hi="ब्राउज़र डेमो · डेटा इसी टैब में रहता है · काल्पनिक उपनाम इस्तेमाल करें">Browser demo · Data stays in this tab · Use sample aliases</small><button id="resetDemo" data-hi="डेमो रीसेट करें">Reset demo</button></div>`)
+.replace(/<\/script>\s*$/,`
   document.getElementById("resetDemo").onclick = () => {
     sessionStorage.removeItem("warmlink-6");
     for (const group of Object.keys(menus)) sessionStorage.removeItem("warmlink-guide-"+group);
     history.replaceState(null,"","#/welcome");
     location.reload();
   };
-</script>`)
+</script>
+`)
 .replace('Local demo with','Browser demo with')
+.replace('स्थानीय डेमो','ब्राउज़र डेमो')
 fs.mkdirSync('docs',{recursive:true})
 fs.writeFileSync('docs/index.html',result)
 for(const f of ['cedar_wasm.js','cedar_wasm_bg.wasm'])fs.copyFileSync('node_modules/@cedar-policy/cedar-wasm/web/'+f,'docs/'+f)

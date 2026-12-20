@@ -2,16 +2,76 @@
   name="viewport"
   content="width=device-width,initial-scale=1,viewport-fit=cover"
 /><title>WarmLink • Winter dispatch</title>
+<script id="preferences">
+  // Apply the saved palette before the browser paints the page.
+  const root = document.documentElement;
+  const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+  function preference(key) {
+    try { return localStorage.getItem("warmlink-" + key); } catch { return null; }
+  }
+  function remember(key, value) {
+    try { localStorage.setItem("warmlink-" + key, value); } catch {}
+  }
+  let theme = preference("theme");
+  if (theme !== "light" && theme !== "dark") theme = null;
+  root.dataset.theme = theme || (systemTheme.matches ? "dark" : "light");
+  root.lang = preference("language") === "hi" ? "hi" : "en";
+  const t = (english, hindi) => root.lang === "hi" ? hindi : english;
+</script>
 <style>
+  :root {
+    color-scheme: light;
+    --page: #f5f6f3;
+    --surface: #fff;
+    --subtle: #edf4ef;
+    --hover: #deede7;
+    --border: #d5e1da;
+    --control-border: #718680;
+    --text: #153933;
+    --muted: #49645d;
+    --accent: #17594d;
+    --primary: #14594c;
+    --primary-text: white;
+    --primary-hover: #103831;
+    --highlight: #e1f1ea;
+    --priority-bg: #fff0db;
+    --priority-text: #75370f;
+    --track: #eaf0ed;
+    --delivered: #14806c;
+    --error: #8c231a;
+    --focus: #123dff;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0c1b19;
+    --surface: #162b27;
+    --subtle: #203a34;
+    --hover: #294a41;
+    --border: #35534b;
+    --control-border: #78998e;
+    --text: #edf8f2;
+    --muted: #b3cbc1;
+    --accent: #96e5cb;
+    --primary: #83dcbf;
+    --primary-text: #0b3229;
+    --primary-hover: #abeed9;
+    --highlight: #193e35;
+    --priority-bg: #3c2c1e;
+    --priority-text: #ffd3a1;
+    --track: #435851;
+    --delivered: #54c6a1;
+    --error: #ffb0a7;
+    --focus: #93c9ff;
+  }
   * {
     box-sizing: border-box;
   }
   body {
     margin: auto;
-    max-width: 1160px;
+    max-width: 1370px;
     padding: 0 4%;
-    background: #f7f6f0;
-    color: #183c36;
+    background: var(--page);
+    color: var(--text);
     font: 1rem system-ui;
   }
   header,
@@ -37,20 +97,20 @@
   button,
   input {
     padding: 11px;
-    border: 1px solid #dadfd9;
+    border: 1px solid var(--control-border);
     border-radius: 9px;
     font: bold 0.875rem system-ui;
     color: inherit;
-    background: white;
+    background: var(--surface);
   }
   button {
-    background: #17594d;
-    color: white;
+    background: var(--primary);
+    color: var(--primary-text);
     cursor: pointer;
     border: none;
   }
   button:hover {
-    background: #a94321;
+    background: var(--primary-hover);
   }
   section {
     background: #113f38;
@@ -87,16 +147,16 @@
     gap: 6vw;
   }
   article {
-    background: white;
+    background: var(--surface);
     padding: 17px;
     margin-bottom: 10px;
-    border: 1px solid #e3e6de;
+    border: 1px solid var(--border);
     border-radius: 14px;
   }
   span {
     display: block;
     font-size: 0.8125rem;
-    color: #54706b;
+    color: var(--muted);
     margin-top: 5px;
   }
   h2 {
@@ -112,8 +172,8 @@
   #msg {
     position: fixed;
     bottom: 15px;
-    background: #182f29;
-    color: white;
+    background: var(--text);
+    color: var(--page);
     border-radius: 10px;
     padding: 14px;
     z-index: 2;
@@ -123,17 +183,13 @@
   }
   footer {
     padding: 25px 0;
-    color: #56746c;
+    color: var(--muted);
     font-size: 0.8125rem;
   }
   input {
     width: 85px;
   }
 
-  body {
-    background: #f2f5f4;
-    max-width: 1260px;
-  }
   section {
     background: linear-gradient(115deg, #103732, #125649);
     box-shadow: 0 10px 26px #143d3412;
@@ -152,17 +208,17 @@
     font-size: 2rem;
   }
   #priority {
-    background: #ffebd5;
     padding: 18px 22px;
     border-radius: 16px;
     margin-top: 16px;
-    color: #75370f;
   }
-  #priority span {
-    color: #81471f;
+  #priority, #reroutes article, .tag {
+    background: var(--priority-bg);
+    color: var(--priority-text);
   }
+  #priority span, #reroutes span {color: inherit}
+  #dispatchTest {background: var(--highlight);margin-top:16px}
   article {
-    border: 1px solid #e1e8e5;
     box-shadow: 0 3px 8px #123c3305;
   }
   .first {
@@ -170,8 +226,6 @@
   }
   .tag {
     display: inline-block;
-    background: #ffebd5;
-    color: #854511;
     padding: 4px 10px;
     border-radius: 12px;
     margin: 0 0 10px;
@@ -183,18 +237,18 @@
     margin-bottom: 14px;
   }
   #filters button {
-    color: #34564f;
-    background: #e1eae6;
+    color: var(--text);
+    background: var(--hover);
     padding: 9px 12px;
     border-radius: 30px;
   }
   #filters button[aria-pressed="true"],
   #filters button:hover {
-    background: #164f43;
-    color: white;
+    background: var(--primary);
+    color: var(--primary-text);
   }
   .track {
-    background: #eaf0ed;
+    background: var(--track);
     display: flex;
     height: 9px;
     border-radius: 8px;
@@ -202,7 +256,7 @@
     margin-top: 14px;
   }
   .track i {
-    background: #14806c;
+    background: var(--delivered);
   }
   .track u {
     background: #edab52;
@@ -213,10 +267,10 @@
     isolation: isolate;
     overflow: hidden;
     border-radius: 14px;
-    background-color: #edf2eb;
+    background-color: var(--subtle);
     background-image:
-      linear-gradient(#dae7df 1px, transparent 1px),
-      linear-gradient(90deg, #dae7df 1px, transparent 1px);
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
     background-size: 40px 40px;
   }
   #plot > button {
@@ -229,7 +283,7 @@
   }
   #atlas {
     margin-top: 18px;
-    background: white;
+    background: var(--surface);
     padding: 18px;
     border-radius: 18px;
   }
@@ -243,7 +297,6 @@
     color: inherit;
   } 
 [hidden]{display:none!important}
-body{background:#f5f6f3;max-width:1370px;color:#153933}
 header{padding:18px 0}
 .brand{display:flex;gap:10px;align-items:center;letter-spacing:-1px}
 .brand svg{width:38px}
@@ -252,42 +305,46 @@ section:after{opacity:.045}
 h1{font-size:clamp(1.75rem,4vw,2.5rem);margin:4px 0 20px}
 #stats>div{border-left:2px solid #ffffff42;padding-left:14px}
 #stats>div:last-child{border-color:#ffbf85}
-#giving,#impact,#inbox{padding:22px;border:1px solid #dae4dc;background:white;border-radius:16px;margin-top:16px}
+#giving,#impact,#inbox{padding:22px;border:1px solid var(--border);background:var(--surface);border-radius:16px;margin-top:16px}
 #giving h2,#impact h2,#inbox h2{margin:0 0 8px}
 #gift{align-items:end}
 #gift label{flex:1;min-width:145px}
 #gift input,#gift select{width:100%;margin-top:6px;display:block}
-#ledger article,#handoffs article{margin:12px 0 0;background:#f5f8f6}
+#ledger article,#handoffs article{margin:12px 0 0;background:var(--subtle)}
 #chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px;margin:20px 0}
 #msg{z-index:2000}
 #sites{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px}
 #sites article{display:block}
-#priority{background:#fff0db}
 #inbox{border-top:4px solid #edab52}
-#ledger b{color:#13604e}
-button{transition:background .2s}
-  :focus-visible {outline:3px solid #bd5615;outline-offset:3px}
+#ledger b{color:var(--accent)}
+  :focus-visible {outline:3px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 3px var(--surface)}
   section :focus-visible {outline-color:#ffcf9e}
-  .skip {position:fixed;top:-100px;left:14px;background:white;padding:12px;z-index:3000}
+  .skip {position:fixed;top:-100px;left:14px;background:var(--surface);color:var(--accent);padding:12px;z-index:3000}
   .skip:focus {top:12px}
   .brand {color:inherit;text-decoration:none;align-items:center;margin-right:auto}
-  header button {background:white;color:#17594d;border:1px solid #dbe4de}
-  header button:hover {background:#e3eee9}
+  header button {background:var(--surface);color:var(--accent);border:1px solid var(--control-border);
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px}
+  header button:hover {background:var(--hover)}
+  header button span {display:inline;color:inherit;font:inherit;margin:0}
+  #languageToggle svg,#themeToggle svg {width:20px;height:20px;flex:none}
+  #themeToggle {width:44px;padding:0}
+  #themeToggle .sun,html[data-theme="dark"] #themeToggle .moon {display:none}
+  html[data-theme="dark"] #themeToggle .sun {display:block;color:#ffcc88}
   #shell {display:grid;grid-template-columns:215px minmax(0,1fr);gap:24px;align-items:start}
-  #menu {position:sticky;top:18px;display:grid;background:white;padding:12px;
-    border:1px solid #dfe6e1;border-radius:18px;max-height:calc(100dvh - 36px);overflow:auto}
-  #menu small {padding:12px 14px 16px;color:#54706b;letter-spacing:1.4px;text-transform:uppercase;font-size:0.75rem}
+  #menu {position:sticky;top:18px;display:grid;background:var(--surface);padding:12px;
+    border:1px solid var(--border);border-radius:18px;max-height:calc(100dvh - 36px);overflow:auto}
+  #menu small {padding:12px 14px 16px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase;font-size:0.75rem}
   #menu a,.action {display:flex;align-items:center;gap:12px;padding:14px;
-    font-size:0.9375rem;font-weight:650;border-radius:11px;text-decoration:none;color:#31544c}
+    font-size:0.9375rem;font-weight:650;border-radius:11px;text-decoration:none;color:var(--text)}
   #menu svg {width:21px;height:21px;flex:none}
-  #menu a:hover {background:#edf4ef}
-  #menu [aria-current=page],#menu [aria-current=page]:hover,.action {background:#14594c;color:white}
+  #menu a:hover {background:var(--subtle)}
+  #menu [aria-current=page],#menu [aria-current=page]:hover,.action {background:var(--primary);color:var(--primary-text)}
   #menu a[aria-current] {font-weight:800}
   .action {padding:12px 16px}
-  .action:hover {background:#103831}
+  .action:hover {background:var(--primary-hover)}
   #pageTitle {margin-bottom:0;letter-spacing:-1.2px}
   #stats {margin-top:22px}
-  #next {margin-top:16px;background:white;border:1px solid #dfe6e1;border-radius:16px;padding:20px}
+  #next {margin-top:16px;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px}
   #next b {font-size:1.125rem}
   #next span {font-size:0.9375rem}
   #demoBanner {margin-bottom:16px}
@@ -296,9 +353,8 @@ button{transition:background .2s}
   #work h2,#requests h2 {margin:22px 0 14px}
   #plot {height:clamp(320px,50vh,580px)}
   #quick svg {width:21px}
-  #quick span,#switchRole span {display:inline;color:inherit;font-size:inherit;margin:0}
-  .secondary {color:#17594d;background:#edf4ef;border:1px solid #d6e6de}
-  .secondary:hover {background:#deede7}
+  .secondary {color:var(--accent);background:var(--subtle);border:1px solid var(--control-border)}
+  .secondary:hover {background:var(--hover)}
   button:disabled,button[aria-disabled=true] {opacity:.65;cursor:default}
   .bundle-actions,.stepper,.request-controls,.map-buttons {display:flex;gap:8px}
   .stepper {align-items:center}
@@ -310,10 +366,10 @@ button{transition:background .2s}
   #sites label {display:block;margin:16px 0 6px}
   .request-controls input {flex:1;min-width:0}
   #impact summary {cursor:pointer;font-weight:700;font-size:1.25rem}
-  #impact summary:hover {color:#146859}
+  #impact summary:hover {color:var(--accent)}
   #impact p {line-height:1.5;margin-bottom:0}
   #mapDialog {border:0;box-sizing:border-box;width:100%;height:100vh;height:100dvh;
-    max-width:none;max-height:none;color:inherit;padding:12px;margin:0;
+    max-width:none;max-height:none;color:var(--text);background:var(--surface);padding:12px;margin:0;
     padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
             max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
   html:has(#mapDialog[open]) {overflow:hidden}
@@ -326,16 +382,24 @@ button{transition:background .2s}
   #mapKey {margin-top:12px}
   #mapKey summary {cursor:pointer;font-weight:650}
   #mapKey p {line-height:1.6}
-  #mapBody .leaflet-bar a {width:44px;height:44px;line-height:44px}
+  #mapBody .leaflet-bar a,#mapBody .leaflet-popup-content-wrapper,
+  #mapBody .leaflet-popup-tip,#mapBody .leaflet-control-attribution {
+    background:var(--surface);color:var(--text)}
+  #mapBody .leaflet-bar a {width:44px;height:44px;line-height:44px;border-color:var(--border)}
+  #mapBody .leaflet-bar a:hover {background:var(--hover)}
+  #mapBody .leaflet-bar a.leaflet-disabled {color:var(--muted)}
   #mapBody .leaflet-bar a span {display:inline;font:inherit;color:inherit;margin:0}
-  #mapBody .leaflet-popup-close-button {width:38px;height:38px;line-height:38px}
+  #mapBody .leaflet-popup-close-button {width:38px;height:38px;line-height:38px;color:var(--muted)}
   #mapBody .leaflet-popup-content {margin-right:38px}
-  #mapBody .leaflet-popup-content span {color:inherit}
+  #mapBody .leaflet-popup-close-button span {color:inherit;font:inherit;margin:0}
   #mapBody .leaflet-control-attribution {font-size:0.6875rem}
-  #mapBody .leaflet-control-attribution span {display:inline;font-size:inherit}
+  #mapBody .leaflet-control-attribution span {display:inline;font-size:inherit;color:inherit}
+  #mapBody .leaflet-control-attribution a {color:var(--accent)}
+  html[data-theme="dark"] #plot .leaflet-tile-pane {filter:invert(1) hue-rotate(180deg) brightness(1.2) saturate(.65)}
+  html[data-theme="dark"] #plot .leaflet-overlay-pane path {stroke:var(--accent)}
   #plot.location-list {background:none;overflow:auto;height:auto;max-height:54vh}
   #mapDialog #plot.location-list {max-height:none}
-  #plot.location-list div {padding:12px;border-bottom:1px solid #dfe6e1}
+  #plot.location-list div {padding:12px;border-bottom:1px solid var(--border)}
   @media(max-width:800px) {
     #shell {display:block}
     body {padding:max(0px,env(safe-area-inset-top)) max(4%,env(safe-area-inset-right))
@@ -429,17 +493,17 @@ button{transition:background .2s}
     #mapDialog #detail {display:none}
   }
   body {overflow-wrap:anywhere}
-  input,select,header button,.secondary {border-color:#718680}
   button,select {min-height:44px}
-  :focus-visible {outline:3px solid #123dff;outline-offset:3px;box-shadow:0 0 0 3px white}
   #pageTitle:focus-visible {outline:2px solid white;box-shadow:none}
   #menu a[aria-current] {text-decoration:underline;text-underline-offset:4px}
   #filters button[aria-pressed=true] {text-decoration:underline;text-underline-offset:3px}
   .brand span {display:inline;color:inherit;font:inherit;margin:0}
-  .field-error,#actionError {color:#8c231a;font-size:.9375rem;font-weight:650}
+  .field-error,#actionError {color:var(--error);font-size:.9375rem;font-weight:650}
   .field-error:empty,#actionError:empty {display:none}
-  #actionError {border:2px solid currentColor;padding:14px;background:white;border-radius:10px;margin-top:12px}
-  input[aria-invalid=true] {border:2px solid #9d2118}
+  #actionError {border:2px solid currentColor;padding:14px;background:var(--surface);border-radius:10px;margin-top:12px}
+  input[aria-invalid=true] {border:2px solid var(--error)}
+  #connection a {color:var(--accent)}
+  input::placeholder {color:var(--muted);opacity:1}
   #quantityError {grid-column:1/-1}
   #menu a,#menu small,.action,#chart>*,#sites>*,.line>*,#gift>* {min-width:0}
   #menu a {overflow-wrap:normal}
@@ -458,7 +522,7 @@ button{transition:background .2s}
     display:grid;place-items:center;color:white;font:bold 1rem system-ui;padding:0;min-height:0}
   #plot .shelter {border-radius:6px}
   #plot .point {border-radius:50%}
-  #plot .pin:focus-visible {outline:4px solid #1229c2;outline-offset:2px;z-index:5000!important}
+  #plot .pin:focus-visible {outline:4px solid var(--focus);outline-offset:2px;z-index:5000!important}
   #plot .leaflet-popup-content {font-size:1rem}
   @media(max-width:800px) {
     html {scroll-padding-bottom:calc(var(--nav-height,84px) + 16px)}
@@ -474,21 +538,23 @@ button{transition:background .2s}
     #gift {grid-template-columns:minmax(0,1fr)}
   }
   @media(prefers-contrast: more) {
-    body,#mapDialog {color:#000;background:#fff}
+    :root,html[data-theme="dark"] {
+      --page:Canvas;--surface:Canvas;--subtle:Canvas;--hover:Canvas;
+      --border:CanvasText;--control-border:CanvasText;
+      --text:CanvasText;--muted:CanvasText;--accent:CanvasText;
+      --primary:CanvasText;--primary-hover:CanvasText;--primary-text:Canvas;
+      --highlight:Canvas;--track:Canvas;--delivered:CanvasText;
+      --priority-bg:#fff5a8;--priority-text:black;
+    }
     :is(article, #next, #impact, #giving, #inbox, #atlas, #menu, input, select,button,.action) {
-      border:2px solid #000;box-shadow:none}
-    section,#msg {background:black;color:white}
+      border:2px solid CanvasText;box-shadow:none}
+    section {background:black;color:white}
     section:after {display:none}
     section small,#stats>div {color:white}
-    :is(span,footer,#menu small,#ledger b,#priority,#priority span) {color:inherit}
-    :is(#priority,.tag) {background:#fff5a8;color:black;border:2px solid black}
-    #menu a,#filters button,.secondary,header button {color:black;background:white}
-    button:not(.secondary),.action,#menu a[aria-current],
-    #filters button[aria-pressed=true] {background:black;color:white}
+    :is(#priority,.tag) {border:2px solid CanvasText}
     section button {border-color:white}
-    .track {outline:1px solid black;background:white}
-    .track i {background:black}
-    .track u {background:repeating-linear-gradient(45deg,black 0 2px,white 2px 5px)}
+    .track {outline:1px solid CanvasText}
+    .track u {background:repeating-linear-gradient(45deg,CanvasText 0 2px,Canvas 2px 5px)}
     #colorKey {display:none}
     :focus-visible {outline:3px solid #0044ff;box-shadow:0 0 0 3px #ffea00}
   }
@@ -502,11 +568,10 @@ button{transition:background .2s}
   /* Role selection */
   body.choosing {padding-bottom:0}
   .choosing #demoBanner,.choosing #switchRole {display:none}
-  #quick,#switchRole {display:flex;align-items:center;gap:8px;padding:10px 14px}
   #quick {border:none;background:none}
   #quick:hover {text-decoration:underline}
   #switchRole svg {width:18px;flex:none}
-  #switchRole #activeRole {padding-right:9px;border-right:1px solid #9db6ad}
+  #switchRole #activeRole {padding-right:9px;border-right:1px solid var(--control-border)}
   .choosing header, #welcome,.choosing footer {max-width:1110px;margin-inline:auto}
   .choosing header {padding-block:clamp(16px,3.5vh,36px)}
   #intro {display:flex;align-items:center;position:relative;isolation:isolate;
@@ -518,30 +583,39 @@ button{transition:background .2s}
   #introCopy p {color:#d6ece3;line-height:1.55;font-size:1.0625rem;max-width:39ch;margin:0}
   #blankets {position:absolute;height:100%;width:53%;right:0;bottom:0;z-index:-1}
   #welcome .chooser {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
-  #welcome .choice {background:white;color:#143f37;text-align:left;border-radius:16px;
-    padding:clamp(18px,2vw,28px);border:1px solid #cfddd6;display:grid;
+  #welcome .choice {background:var(--surface);color:var(--text);text-align:left;border-radius:16px;
+    padding:clamp(18px,2vw,28px);border:1px solid var(--border);display:grid;
     grid-template-columns:1fr auto;align-content:start;align-items:center;gap:10px 14px}
-  #welcome .choice:hover,#welcome .choice:focus-visible {border-color:#176555;box-shadow:0 0 0 1px #176555;background:#f7fffb}
+  #welcome .choice:hover,#welcome .choice:focus-visible {border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--subtle)}
   .choice .art {width:62px;height:62px;grid-column:1/-1;margin-bottom:6px}
   .choice b {font-size:1.4rem;letter-spacing:-.035em}
-  .choice span {grid-column:1/-1;color:#49645d;font-size:1rem;line-height:1.5;font-weight:450;margin:0}
+  .choice span {grid-column:1/-1;color:var(--muted);font-size:1rem;line-height:1.5;font-weight:450;margin:0}
   .choice::after {content:"";width:9px;height:9px;border-top:2px solid;border-right:2px solid;
-    transform:rotate(45deg);grid-column:2;grid-row:2;margin-right:5px;color:#176555}
+    transform:rotate(45deg);grid-column:2;grid-row:2;margin-right:5px;color:var(--accent)}
   #welcome #volunteers {grid-template-columns:repeat(4,minmax(0,1fr))}
   #volunteers .choice::after {grid-row:1}
-  #roleNote {text-align:center;color:#48645d;font-size:.9375rem;line-height:1.6}
-  #returnChoice {background:none;color:#15594d;padding:8px 0;margin-top:10px;text-decoration:underline}
-  .choosing footer {text-align:center;border-top:1px solid #d8e3dc;margin-top:28px}
+  #roleNote {text-align:center;color:var(--muted);font-size:.9375rem;line-height:1.6}
+  #returnChoice {background:none;color:var(--accent);padding:8px 0;margin-top:10px;text-decoration:underline}
+  .choosing footer {text-align:center;border-top:1px solid var(--border);margin-top:28px}
   #guide {width:min(92vw,31rem);max-height:90dvh;overflow:auto;padding:clamp(20px,4vw,32px);
-    background:white;color:#153933;border:none;border-radius:20px}
-  #guide::backdrop {background:#052b27a8}
+    background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px}
+  #guide::backdrop {background:#031916b8}
   html:has(#guide[open]) {overflow:hidden}
   #guide h2 {font-size:1.6rem;margin:0;letter-spacing:-.03em}
   #guide ol {padding-left:1.55rem;line-height:1.5;margin:20px 0 26px}
   #guide li {padding-left:6px;margin-bottom:14px}
-  #guide li::marker {font-weight:750;color:#176555}
+  #guide li::marker {font-weight:750;color:var(--accent)}
   #guide .line {justify-content:flex-end}
+  html:lang(hi) :is(body,button,input,select) {
+    font-family:system-ui,"Noto Sans Devanagari","Nirmala UI",Mangal,sans-serif;
+    line-height:1.5;
+  }
+  html:lang(hi) :is(#introCopy h1,#pageTitle,h2,#menu small,.choice b,section small) {
+    letter-spacing:normal;line-height:1.35;
+  }
   @media(max-width:850px) {
+    body:not(.choosing) #quick span {display:none}
+    body:not(.choosing) #quick {width:44px;padding:0}
     #welcome .chooser {gap:12px}
     #welcome #volunteers {grid-template-columns:1fr 1fr}
     #introCopy {width:62%;padding:26px}
@@ -565,39 +639,51 @@ button{transition:background .2s}
     #quick {padding:8px}
     #switchRole {font-size:.85rem;padding:8px;gap:6px}
     #switchRole svg {display:none}
-    #switchRole #activeRole {padding-right:6px}
-    body:not(.choosing) #quick span {display:none}
-    body:not(.choosing) #quick {width:44px;justify-content:center}
+    #switchRole #activeRole {display:none}
+    #languageToggle {padding:8px;gap:5px;font-size:.875rem}
     #welcome #volunteers {gap:10px;margin:12px 0}
     #roleNote {font-size:.875rem}
     #guide .line button {width:100%}
   }
+  @media(max-width:560px) {
+    #quick span {display:none}
+    #quick {width:44px;padding:0}
+  }
+  @media(max-width:500px) {
+    body:not(.choosing) .brand span {display:none}
+    body:not(.choosing) .brand {min-width:32px}
+  }
   @media(max-width:410px) {
-    .choosing #quick {font-size:.8125rem;gap:4px;padding-inline:0}
+    #languageToggle svg {display:none}
     #welcome .choice {padding:12px}
     #roles .choice .art {width:40px;height:40px}
     #introCopy {padding:18px 16px}
     #introCopy p {font-size:.9rem}
-    body:not(.choosing) .brand span {display:none}
-    body:not(.choosing) .brand {min-width:32px}
-    #switchRole {padding-inline:6px;font-size:.8125rem}
-    #activeRole {max-width:9rem}
+    #languageToggle,#switchRole {padding-inline:6px;font-size:.8125rem}
   }
 </style><link
   rel="stylesheet"
   href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 />
 <body class="choosing">
-<a class="skip" href="#introTitle" onclick="event.preventDefault();document.querySelector(this.hash).focus()">Skip to main content</a>
+<a class="skip" href="#introTitle" data-hi="मुख्य सामग्री पर जाएँ" onclick="event.preventDefault();document.querySelector(this.hash).focus()">Skip to main content</a>
 <header>
   <a class="brand" href="#/dashboard" aria-label="WarmLink dashboard"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg><span>WarmLink</span></a>
   <button id="quick" aria-haspopup="dialog" aria-label="How it works" title="How it works">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.1"/></svg>
-    <span>How it works</span>
+    <span data-hi="यह कैसे काम करता है?">How it works</span>
+  </button>
+  <button id="languageToggle" aria-label="Switch to Hindi" title="Switch to Hindi">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.25"/><ellipse cx="12" cy="12" rx="4.25" ry="9.25"/><path d="M3 12h18"/></svg>
+    <span lang="hi">हिन्दी</span>
+  </button>
+  <button id="themeToggle" aria-label="Switch to dark mode" title="Switch to dark mode">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+    <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></svg>
   </button>
   <button id="switchRole" title="Switch role">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4"/></svg>
-    <span id="activeRole"></span>Switch role
+    <span id="activeRole"></span><span id="switchLabel" data-hi="भूमिका बदलें">Switch role</span>
   </button>
 </header>
 <main id="welcome">
@@ -648,25 +734,25 @@ button{transition:background .2s}
         <path d="M33 34 20 21C10 9 25 1 33 12 41 1 56 9 46 21Z" fill="#ff9a72"/>
         <path d="M6 40h12q6-9 15-5l9 3q5 3 0 7l12-6q8-2 6 5L39 57q-5 2-10 0l-12-5H6Z" fill="#ffe2b6"/><path d="M31 45h11M6 38h10v17H6Z" fill="#ee9663"/>
       </svg>
-      <b>Donor</b><span>Record a blanket donation and track its delivery.</span>
+      <b data-hi="दानदाता">Donor</b><span data-hi="कंबलों का दान दर्ज करें और जानें कि वे कब पहुँचे।">Record a blanket donation and track its delivery.</span>
     </button>
     <button class="choice" id="chooseVolunteer">
       <svg class="art" viewBox="0 0 64 64" stroke="#174f46" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">
         <path d="M5 15h33v32H5Z" fill="#8acbb6"/><path d="M38 24h11l10 13v10H38Z" fill="#ffd093"/><path d="M43 29h9l6 9H43Z" fill="#fff"/>
         <path d="M15 29h13m-6-6v12" stroke-width="4"/><g fill="#fff"><circle cx="16" cy="48" r="6"/><circle cx="48" cy="48" r="6"/></g>
       </svg>
-      <b>Volunteer</b><span>Pick up bundles and deliver them to a shelter.</span>
+      <b data-hi="स्वयंसेवक">Volunteer</b><span data-hi="कंबलों के बंडल लेकर आश्रय स्थल तक पहुँचाएँ।">Pick up bundles and deliver them to a shelter.</span>
     </button>
     <button class="choice" data-user="Desk">
       <svg class="art" viewBox="0 0 64 64" stroke="#574225" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
         <path d="M10 26 32 10l22 16v29H10Z" fill="#ffda95"/><path d="M4 26 32 5l28 21-5 6L32 14 9 32Z" fill="#e99653"/>
         <path d="M24 55V38h16v17" fill="#fff"/><path d="M32 22v10m-5-5h10M5 55h54"/>
       </svg>
-      <b>Shelter desk</b><span>Update blanket requests and confirm deliveries.</span>
+      <b data-hi="आश्रय केंद्र">Shelter desk</b><span data-hi="कंबलों की ज़रूरत अपडेट करें और डिलीवरी की पुष्टि करें।">Update blanket requests and confirm deliveries.</span>
     </button>
   </div>
   <div id="volunteers" class="chooser" hidden></div>
-  <p id="roleNote">This is a demo. Switch roles at any time to follow a bundle from donation to delivery.</p>
+  <p id="roleNote" data-hi="यह एक डेमो है। दान से डिलीवरी तक बंडल की स्थिति देखने के लिए आप कभी भी भूमिका बदल सकते हैं।">This is a demo. Switch roles at any time to follow a bundle from donation to delivery.</p>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle"></h2>
@@ -674,10 +760,10 @@ button{transition:background .2s}
   <div class="line"><button class="secondary" id="skipGuide"></button><button id="startTask"></button></div>
 </dialog>
 <div id="shell" hidden>
-<nav id="menu" aria-label="Main navigation"></nav>
+<nav id="menu" aria-label="Main navigation" data-hi-label="मुख्य मेन्यू"></nav>
 <main>
 <section>
-  <small>BHOPAL <b class="wide-only"> &nbsp; / &nbsp; WINTER RELIEF </b> · DEMO LOCATIONS</small>
+  <small><b data-hi="भोपाल">BHOPAL</b><b class="wide-only" data-hi="   /   शीतकालीन राहत"> &nbsp; / &nbsp; WINTER RELIEF</b> · <b data-hi="काल्पनिक स्थान">DEMO LOCATIONS</b></small>
   <h1 id="pageTitle" tabindex="-1">Blanket dispatch</h1>
   <div id="stats" class="line" data-view="dashboard"></div>
 </section>
@@ -687,38 +773,43 @@ button{transition:background .2s}
   <div><b id="taskTitle"></b><span id="taskDetail"></span></div>
   <a class="action" id="taskLink"></a>
 </div>
-<article data-view="dashboard" style="flex-wrap:wrap;background:#e1f1ea">
-<div><b>Two volunteers, one bundle</b><span>Test Cedar on a separate sample board. Your inventory stays unchanged.</span></div>
-<button onclick="showReplay()">Run dispatch test</button>
+<article id="dispatchTest" data-view="dashboard">
+<div><b data-hi="दो स्वयंसेवक, एक बंडल">Two volunteers, one bundle</b><span data-hi="अलग डेमो बोर्ड पर Cedar के नियम जाँचें। आपके स्टॉक में कोई बदलाव नहीं होगा।">Test Cedar on a separate sample board. Your inventory stays unchanged.</span></div>
+<button onclick="showReplay()" data-hi="वितरण की जाँच करें">Run dispatch test</button>
 <div id="proof" role="status" style="flex-basis:100%;line-height:1.6" hidden></div></article>
 <div id="reroutes" role="status"></div>
-<div hidden id="inbox" data-view="handoffs"><h2>Confirm handoffs</h2><span>Check the bundle number and destination before confirming. Pending blankets stay reserved.</span><div id="handoffs"></div></div>
+<div hidden id="inbox" data-view="handoffs"><h2 data-hi="प्राप्ति की पुष्टि करें">Confirm handoffs</h2><span data-hi="पुष्टि से पहले बंडल नंबर और गंतव्य जाँचें। पुष्टि होने तक कंबल आरक्षित रहते हैं।">Check the bundle number and destination before confirming. Pending blankets stay reserved.</span><div id="handoffs"></div></div>
 <div hidden id="giving" data-view="donate receipts">
 <div data-view="donate">
-<h2>Register a drop-off</h2>
-<p>For completed drop-offs only.</p>
+<h2 data-hi="जमा किए गए कंबल दर्ज करें">Register a drop-off</h2>
+<p data-hi="केवल वही कंबल दर्ज करें जो आप जमा कर चुके हैं।">For completed drop-offs only.</p>
 <form id="gift" class="line">
-<div class="alias"><label for="nickname">Donor alias</label><input id="nickname" maxlength="30" required placeholder="e.g. Team KC" pattern="[A-Za-z0-9][A-Za-z0-9 ._\-]{0,29}" aria-describedby="aliasHint nicknameError"><span class="field-error" id="nicknameError"></span></div>
-<label>Collection point<select id="place"></select></label>
+<div class="alias">
+  <label for="nickname" data-hi="दानदाता का उपनाम">Donor alias</label>
+  <input id="nickname" maxlength="30" required placeholder="e.g. Team KC"
+    pattern="[A-Za-z0-9अ-हक़-ॡ०-९][A-Za-z0-9\u0900-\u0963०-९ ._\-]{0,29}" aria-describedby="aliasHint nicknameError">
+  <span class="field-error" id="nicknameError"></span>
+</div>
+<label><b data-hi="संग्रह केंद्र">Collection point</b><select id="place"></select></label>
 <div class="amount">
-  <label for="quantity">Blankets (5–50, in steps of 5)</label>
+  <label for="quantity" data-hi="कंबल (5 से 50 तक, 5 के गुणज में)">Blankets (5–50, in steps of 5)</label>
   <div class="stepper">
-    <button type="button" class="secondary" id="less" aria-label="Remove 5 blankets">−5</button>
+    <button type="button" class="secondary" id="less" aria-label="Remove 5 blankets" data-hi-label="5 कंबल घटाएँ">−5</button>
     <input type="number" inputmode="numeric" id="quantity" min="5" max="50" step="5" value="10" required aria-describedby="quantityError">
-    <button type="button" class="secondary" id="more" aria-label="Add 5 blankets">+5</button>
+    <button type="button" class="secondary" id="more" aria-label="Add 5 blankets" data-hi-label="5 कंबल बढ़ाएँ">+5</button>
   </div>
   <span class="field-error" id="quantityError"></span>
 </div>
-<button id="submitGift">Record donation</button></form>
-<span id="aliasHint">Use a sample alias starting with an English letter or digit. All entries are visible to the team.</span></div><div id="ledger"></div></div>
+<button id="submitGift" data-hi="दान दर्ज करें">Record donation</button></form>
+<span id="aliasHint" data-hi="हिन्दी या अंग्रेज़ी में एक काल्पनिक उपनाम लिखें। पूरी टीम सभी प्रविष्टियाँ देख सकती है।">Use a sample alias in English or Hindi. All entries are visible to the team.</span></div><div id="ledger"></div></div>
 <div id="priority" class="line" data-view="dashboard pickups shelters"></div>
 <div id="atlas" hidden data-view="map">
   <div class="line">
-    <h2>Bhopal relief map</h2>
+    <h2 data-hi="भोपाल का राहत नक्शा">Bhopal relief map</h2>
     <div class="map-buttons">
       <button class="secondary" id="listToggle" aria-controls="locations" aria-expanded="false">List view</button>
-      <button class="secondary" onclick="weather()">Refresh weather</button>
-      <button id="expandMap" aria-haspopup="dialog">Full screen</button>
+      <button class="secondary" onclick="weather()" data-hi="मौसम अपडेट करें">Refresh weather</button>
+      <button id="expandMap" aria-haspopup="dialog" data-hi="पूरी स्क्रीन">Full screen</button>
     </div>
   </div>
   <p>
@@ -727,31 +818,31 @@ button{transition:background .2s}
   </p>
   <div id="locations" hidden></div>
   <div id="mapBody">
-    <div id="plot" role="region" aria-label="Bhopal shelters and collection points"></div>
+    <div id="plot" role="region" aria-label="Bhopal shelters and collection points" data-hi-label="भोपाल के आश्रय स्थल और संग्रह केंद्र"></div>
     <b id="suggestion"></b>
     <span id="detail" role="status">Select a point for details.</span>
   </div>
-  <details id="mapKey"><summary>Map legend</summary>
-    <p>S = Shelter · + = Blankets available · − = No available blankets. Locations are illustrative.</p>
+  <details id="mapKey"><summary data-hi="नक्शे के संकेत">Map legend</summary>
+    <p data-hi="S = आश्रय स्थल · + = कंबल उपलब्ध हैं · − = कंबल उपलब्ध नहीं हैं। सभी स्थान काल्पनिक हैं।">S = Shelter · + = Blankets available · − = No available blankets. Locations are illustrative.</p>
   </details>
 </div>
 <dialog id="mapDialog" aria-labelledby="mapHeading">
-  <div class="line"><h2 id="mapHeading">Relief map</h2><button id="closeMap" autofocus>Close map</button></div>
+  <div class="line"><h2 id="mapHeading" data-hi="राहत नक्शा">Relief map</h2><button id="closeMap" data-hi="नक्शा बंद करें" autofocus>Close map</button></div>
 </dialog>
-<details id="impact" data-view="dashboard" open><summary>Delivery progress</summary><p id="summary"></p><div id="chart"></div><span id="colorKey">Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></details>
+<details id="impact" data-view="dashboard" open><summary data-hi="डिलीवरी की प्रगति">Delivery progress</summary><p id="summary"></p><div id="chart"></div><span id="colorKey" data-hi="हरा · पहुँचाए गए　 सुनहरा · आरक्षित　 स्लेटी · अनावंटित">Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></details>
   <div id="work" hidden data-view="pickups mine">
-    <h2>Collection points</h2>
-    <div id="filters" role="group" aria-label="Filter pickups">
-      <button data-filter="all">All</button>
-      <button data-filter="available">Available</button>
-      <button data-filter="delivered">Delivered</button>
+    <h2 data-hi="संग्रह केंद्र">Collection points</h2>
+    <div id="filters" role="group" aria-label="Filter pickups" data-hi-label="पिकअप फ़िल्टर करें">
+      <button data-filter="all" data-hi="सभी">All</button>
+      <button data-filter="available" data-hi="उपलब्ध">Available</button>
+      <button data-filter="delivered" data-hi="पहुँचाए गए">Delivered</button>
     </div>
     <div id="runs"></div>
   </div>
   <div id="requests" hidden data-view="shelters">
-    <h2>Shelter requests</h2>
+    <h2 data-hi="आश्रय स्थलों के अनुरोध">Shelter requests</h2>
     <div id="sites"></div>
-    <small
+    <small data-hi="हम सबसे ठंडे ऐसे आश्रय स्थल का सुझाव देते हैं जहाँ कम से कम 5 और कंबलों की ज़रूरत है। तापमान बराबर हो तो ज़्यादा ज़रूरत वाले स्थल को प्राथमिकता मिलती है। हर पिकअप में एक सीलबंद बंडल होता है।"
       >We suggest the coldest shelter with room for five more blankets. Larger
       uncovered requests break temperature ties. Each pickup is one sealed
       bundle.</small
@@ -760,10 +851,52 @@ button{transition:background .2s}
 </main>
 </div>
 <footer>
-  Syntax Heist &nbsp; / &nbsp; AWS Winter Hacks &nbsp; • &nbsp; Local demo with
-  Cedar authorization
+  Syntax Heist &nbsp; / &nbsp; AWS Winter Hacks &nbsp; • &nbsp;
+  <b data-hi="Cedar प्राधिकरण के साथ स्थानीय डेमो">Local demo with Cedar authorization</b>
 </footer>
 <div role="status" id="msg"></div>
+<script id="settings">
+  const languageButton = document.getElementById("languageToggle");
+  const themeButton = document.getElementById("themeToggle");
+  // Keep the original text for switching back without recreating controls.
+  const staticText = Array.from(document.querySelectorAll("[data-hi]"), el => [el, el.textContent]);
+  const labels = Array.from(document.querySelectorAll("[data-hi-label]"), el => [el, el.getAttribute("aria-label")]);
+  function setButtonLabel(button, label) {
+    button.title = label;
+    button.setAttribute("aria-label", label);
+  }
+  function applyTheme() {
+    root.dataset.theme = theme || (systemTheme.matches ? "dark" : "light");
+    setButtonLabel(themeButton, root.dataset.theme === "dark"
+      ? t("Switch to light mode", "लाइट मोड चालू करें")
+      : t("Switch to dark mode", "डार्क मोड चालू करें"));
+  }
+  function applyLanguage() {
+    for (const [el, english] of staticText) el.textContent = t(english, el.dataset.hi);
+    for (const [el, english] of labels) el.setAttribute("aria-label", t(english, el.dataset.hiLabel));
+    const target = languageButton.querySelector("span");
+    target.textContent = t("हिन्दी", "English");
+    target.lang = t("hi", "en");
+    setButtonLabel(languageButton, t("Switch to Hindi · हिन्दी", "अंग्रेज़ी में देखें · English"));
+    setButtonLabel(quick, quick.querySelector("span").textContent);
+    switchRole.title = switchLabel.textContent;
+    nickname.placeholder = t("e.g. Team KC", "जैसे टीम किरण");
+    applyTheme();
+  }
+  languageButton.onclick = () => {
+    root.lang = t("hi", "en");
+    remember("language", root.lang);
+    applyLanguage();
+    document.dispatchEvent(new Event("warmlink-language"));
+  };
+  themeButton.onclick = () => {
+    theme = root.dataset.theme === "dark" ? "light" : "dark";
+    remember("theme", theme);
+    applyTheme();
+  };
+  systemTheme.onchange = applyTheme;
+  applyLanguage();
+</script>
 <script>
   let state, timer, cityMap;
   const systemMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -775,8 +908,12 @@ button{transition:background .2s}
     const error = document.getElementById(input.id+"Error");
     if (!error) return;
     const message = input.id === "nickname"
-      ? input.validity.valueMissing ? "Enter a sample donor alias." : "Start with an English letter or digit. Use only English letters, digits, spaces, periods, underscores or hyphens."
-      : "Enter a multiple of 5 between "+input.min+" and "+input.max+".";
+      ? input.validity.valueMissing
+        ? t("Enter a sample donor alias.", "दानदाता का काल्पनिक उपनाम लिखें।")
+        : t("Start with a letter or digit. Use only Hindi or English letters, digits, spaces, periods, underscores or hyphens.",
+            "अक्षर या अंक से शुरू करें। केवल हिन्दी या अंग्रेज़ी के अक्षर, अंक, स्पेस, बिंदु, अंडरस्कोर या हाइफ़न इस्तेमाल करें।")
+      : t(`Enter a multiple of 5 between ${input.min} and ${input.max}.`,
+          `${input.min} से ${input.max} तक 5 का कोई गुणज लिखें।`);
     error.textContent = input.validity.valid ? "" : message;
     if (input.validity.valid) input.removeAttribute("aria-invalid");
     else input.setAttribute("aria-invalid","true");
@@ -794,13 +931,49 @@ button{transition:background .2s}
   document.addEventListener("input",event => {
     if (event.target.hasAttribute("aria-invalid")) showFieldError(event.target);
   });
-  function notify(text) {
-    msg.textContent = text;
-    clearTimeout(timer);
-    timer = setTimeout(() => (msg.textContent = ""), 4000);
+  const successMessages = {
+    claim: ["Pickup reserved. Open My pickups to manage it.", "पिकअप आरक्षित है। इसे सँभालने के लिए मेरे पिकअप खोलें।"],
+    donate: ["Donation recorded", "दान दर्ज हो गया"],
+    pickup: ["Bundle collected", "बंडल ले लिया गया"],
+    redirect: ["Destination updated", "गंतव्य बदल गया"],
+    return: ["Returned to collection point", "संग्रह केंद्र पर वापस कर दिया गया"],
+    release: ["Bundle released", "बंडल का आरक्षण हट गया"],
+    deliver: ["Awaiting shelter confirmation", "आश्रय स्थल की पुष्टि बाकी है"],
+    confirm: ["Shelter confirmed five blankets", "आश्रय स्थल ने 5 कंबल मिलने की पुष्टि की"],
+    update: ["Demand updated. Surplus slots released.", "ज़रूरत अपडेट हो गई। अतिरिक्त आरक्षण हटा दिए गए।"]
+  };
+  const errorMessages = {
+    donate: ["Donation not saved. Check your alias and quantity, then check recent receipts before trying again.",
+             "दान दर्ज नहीं हुआ। दोबारा कोशिश करने से पहले उपनाम, संख्या और हाल की रसीदें जाँचें।"],
+    claim: ["This pickup is no longer available for that shelter. Choose an available pickup.",
+            "इस आश्रय स्थल के लिए यह पिकअप अब उपलब्ध नहीं है। कोई उपलब्ध पिकअप चुनें।"],
+    pickup: ["Could not collect this bundle. Check your reservation in My pickups.",
+             "पिकअप दर्ज नहीं हुआ। मेरे पिकअप में अपना आरक्षण जाँचें।"],
+    redirect: ["Could not redirect the bundle. Check the latest shelter requests.",
+               "बंडल का गंतव्य नहीं बदला। आश्रय स्थलों के नए अनुरोध जाँचें।"],
+    return: ["Could not record the return. Check the bundle’s current status in My pickups.",
+             "वापसी दर्ज नहीं हुई। मेरे पिकअप में बंडल की स्थिति जाँचें।"],
+    confirm: ["Could not confirm receipt. Check whether the delivery is still waiting for this shelter.",
+              "प्राप्ति की पुष्टि नहीं हुई। जाँचें कि इस आश्रय स्थल के लिए डिलीवरी अभी भी लंबित है या नहीं।"],
+    update: ["Could not update this request. Check the current minimum and use a multiple of five.",
+             "अनुरोध अपडेट नहीं हुआ। न्यूनतम संख्या जाँचें और 5 का गुणज लिखें।"],
+    release: ["Could not release this pickup. Check that it is still reserved by you.",
+              "आरक्षण नहीं हटा। जाँचें कि यह पिकअप अभी भी आपके नाम पर आरक्षित है या नहीं।"],
+    deliver: ["Could not record the drop-off. Check your pickup and its current status.",
+              "डिलीवरी दर्ज नहीं हुई। अपना पिकअप और उसकी स्थिति जाँचें।"]
+  };
+  function showFeedback(action, ok) {
+    const target = ok ? msg : actionError;
+    target.dataset.action = action;
+    target.textContent = t(...(ok ? successMessages : errorMessages)[action]);
+  }
+  const statusBox = document.getElementById("connection");
+  function showConnectionError() {
+    if (statusBox.dataset.error) statusBox.textContent = t("Display error: ", "दिखाने में त्रुटि: ") + statusBox.dataset.error;
+    else statusBox.innerHTML=t('Dispatch data unavailable. Check the WarmLink server at <a href="http://127.0.0.1:3000/">port 3000</a>. Retrying automatically.', 'वितरण का डेटा उपलब्ध नहीं है। <a href="http://127.0.0.1:3000/">पोर्ट 3000</a> पर WarmLink सर्वर जाँचें। हम फिर से कोशिश कर रहे हैं।');
+    if (!state) detail.textContent = t("Waiting for the local dispatch server.", "स्थानीय वितरण सर्वर का इंतज़ार है।");
   }
   async function sync(data) {
-    const statusBox=document.getElementById("connection");
     let received=false;
     try {
       if(data==="replay")return await (await fetch("/replay")).json();
@@ -828,26 +1001,10 @@ button{transition:background .2s}
       if (data?.action === "update" && res.ok) drafts.delete(data.site);
       if (data) {
         actionError.textContent = "";
-        if (res.ok) notify({
-                claim: "Pickup reserved. Open My pickups to manage it.",donate:"Donation recorded",
-                pickup:"Bundle collected",redirect:"Destination updated",return:"Returned to collection point",
-                release: "Bundle released",
-                deliver: "Awaiting shelter confirmation",confirm:"Shelter confirmed five blankets",
-                update: "Demand updated. Surplus slots released.",
-              }[data.action]);
-        else {
-          actionError.textContent = {
-            donate:"Donation not saved. Check your alias and quantity, then check recent receipts before trying again.",
-            claim:"This pickup is no longer available for that shelter. Choose an available pickup.",
-            pickup:"Could not collect this bundle. Check your reservation in My pickups.",
-            redirect:"Could not redirect the bundle. Check the latest shelter requests.",
-            return:"Could not record the return. Check the bundle’s current status in My pickups.",
-            confirm:"Could not confirm receipt. Check whether the delivery is still waiting for this shelter.",
-            update:"Could not update this request. Check the current minimum and use a multiple of five.",
-            release:"Could not release this pickup. Check that it is still reserved by you.",
-            deliver:"Could not record the drop-off. Check your pickup and its current status."
-          }[data.action];
-        }
+        clearTimeout(timer);
+        msg.textContent = "";
+        showFeedback(data.action, res.ok);
+        if (res.ok) timer = setTimeout(() => (msg.textContent = ""), 4000);
       }
       if (data || JSON.stringify(next) !== JSON.stringify(state)) {
         state = next;
@@ -858,20 +1015,33 @@ button{transition:background .2s}
       statusBox.style.display="block";
       if (statusBox.dataset.failed && !received) return;
       statusBox.dataset.failed = "true";
-      if(received) statusBox.textContent="Display error: "+err.message;
-      else statusBox.innerHTML='Dispatch data unavailable. Check the WarmLink server at <a href="http://127.0.0.1:3000/">port 3000</a>. Retrying automatically.';
-      if(!state)document.getElementById("detail").textContent="Waiting for the local dispatch server.";
+      statusBox.dataset.error = received ? err.message : "";
+      showConnectionError();
     }
   }
-  async function showReplay(){
-    proof.hidden=false;
-    proof.textContent="Checking policies…";
-    const result=await sync("replay");
-    if(!result){proof.textContent="Test unavailable. Check the connection.";return}
-    const {first,second,picked,closed,held,redirected}=result;
-    proof.innerHTML=first && !second && picked && closed && held && redirected
-      ? "<b>1 · Karan claims B1. Cedar denies Vansh’s second claim.</b><br>2 · Karan collects five blankets. Railway closes its request. B1 stays with Karan.<br>3 · Karan redirects B1 to Lake. One owner, five blankets still in transit."
-      : "Unexpected policy result. Check the dispatch rules.";
+  function showTestResult() {
+    const messages = {
+      checking: ["Checking policies…", "नियम जाँचे जा रहे हैं…"],
+      unavailable: ["Test unavailable. Check the connection.", "जाँच नहीं हो पाई। कनेक्शन जाँचें।"],
+      failed: ["Unexpected policy result. Check the dispatch rules.", "परिणाम उम्मीद के अनुसार नहीं है। वितरण के नियम जाँचें।"],
+      passed: [
+        "<b>1 · Karan claims B1. Cedar denies Vansh’s second claim.</b><br>2 · Karan collects five blankets. Railway closes its request. B1 stays with Karan.<br>3 · Karan redirects B1 to Lake. One owner, five blankets still in transit.",
+        "<b>1 · करण ने B1 आरक्षित किया। Cedar ने वंश का दूसरा अनुरोध अस्वीकार किया।</b><br>2 · करण ने 5 कंबल लिए। रेलवे आश्रय स्थल ने अनुरोध बंद किया। B1 करण के पास ही रहा।<br>3 · करण ने B1 के लिए झील आश्रय स्थल चुना। पाँचों कंबल अभी भी करण के पास रास्ते में हैं।"
+      ]
+    };
+    proof.innerHTML = t(...messages[proof.dataset.result]);
+  }
+  async function showReplay() {
+    proof.hidden = false;
+    proof.dataset.result = "checking";
+    showTestResult();
+    const result = await sync("replay");
+    if (!result) proof.dataset.result = "unavailable";
+    else {
+      const {first,second,picked,closed,held,redirected} = result;
+      proof.dataset.result = first && !second && picked && closed && held && redirected ? "passed" : "failed";
+    }
+    showTestResult();
   }
   function act(action, id, site, need) {
     sync({ action, id, site, user: currentUser, need });
@@ -884,14 +1054,14 @@ button{transition:background .2s}
   }).observe(menu);
   const pageTitle = document.getElementById("pageTitle");
   const pages = {
-    dashboard: ["Dashboard","Home","M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
-    pickups: ["Pickups","Pickups","M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"],
-    mine: ["My pickups","Mine","M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6"],
-    shelters: ["Shelter requests","Shelters","M2 11l10-8 10 8 M5 9v12h14V9 M10 21v-7h4v7"],
-    map: ["Relief map","Map","M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"],
-    donate: ["Donate blankets","Donate","M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z"],
-    receipts: ["Donation receipts","Receipts","M5 3h14v18l-4-2-3 2-3-2-4 2z M9 8h6 M9 13h6"],
-    handoffs: ["Confirm deliveries","Confirm","M4 12l5 5L20 6"],
+    dashboard: [["Dashboard","डैशबोर्ड"],["Home","होम"],"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"],
+    pickups: [["Pickups","पिकअप"],["Pickups","पिकअप"],"M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10 M7.5 4.5l9 5"],
+    mine: [["My pickups","मेरे पिकअप"],["Mine","मेरे"],"M9 5H5v16h14V5h-4 M9 3h6v4H9z M8 14l3 3 5-6"],
+    shelters: [["Shelter requests","आश्रय स्थलों के अनुरोध"],["Shelters","आश्रय"],"M2 11l10-8 10 8 M5 9v12h14V9 M10 21v-7h4v7"],
+    map: [["Relief map","राहत नक्शा"],["Map","नक्शा"],"M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15 M15 6v15"],
+    donate: [["Donate blankets","कंबल दान करें"],["Donate","दान"],"M12 21L3 12C-2 5 7 0 12 7C17 0 26 5 21 12Z"],
+    receipts: [["Donation receipts","दान की रसीदें"],["Receipts","रसीदें"],"M5 3h14v18l-4-2-3 2-3-2-4 2z M9 8h6 M9 13h6"],
+    handoffs: [["Confirm deliveries","डिलीवरी की पुष्टि करें"],["Confirm","पुष्टि"],"M4 12l5 5L20 6"],
   };
   const menus = {
     Volunteer: ["dashboard","pickups","mine","shelters","map"],
@@ -910,11 +1080,14 @@ button{transition:background .2s}
   const mapKey = document.getElementById("mapKey");
   const locations = document.getElementById("locations");
   const listToggle = document.getElementById("listToggle");
+  function updateMapToggle() {
+    listToggle.textContent = locations.hidden ? t("List view","सूची देखें") : t("Map view","नक्शा देखें");
+  }
   listToggle.onclick = () => {
     const showList = locations.hidden;
     locations.hidden = !showList;
     plot.hidden = detail.hidden = mapKey.hidden = expandMap.hidden = showList;
-    listToggle.textContent = showList ? "Map view" : "List view";
+    updateMapToggle();
     listToggle.setAttribute("aria-expanded",showList);
     render();
   };
@@ -937,7 +1110,8 @@ button{transition:background .2s}
   let view, filter = "all";
   function updateMenuLabels() {
     for (const link of menu.querySelectorAll("a")) {
-      const [full,short] = pages[link.dataset.page];
+      const [title, abbreviation] = pages[link.dataset.page];
+      const full = t(...title), short = t(...abbreviation);
       const label = compact.matches ? short : full;
       link.lastChild.textContent = label;
       link.setAttribute("aria-label",full.toLowerCase().includes(label.toLowerCase()) ? full : label+" · "+full);
@@ -948,44 +1122,54 @@ button{transition:background .2s}
   const demoUsers = [...volunteerNames,"Donor","Desk"];
   const guides = {
     overview: {
-      title:"How WarmLink works",
+      title:["How WarmLink works","WarmLink कैसे काम करता है?"],
       steps:[
-        "A donor records blankets at a collection point. Each bundle contains five blankets.",
-        "A volunteer claims a bundle and takes it to a shelter with an open request.",
-        "The shelter confirms receipt. Only then does the delivery count toward the donor’s total."
+        ["A donor records blankets at a collection point. Each bundle contains five blankets.","दानदाता संग्रह केंद्र पर जमा किए गए कंबल दर्ज करता है। हर बंडल में 5 कंबल होते हैं।"],
+        ["A volunteer claims a bundle and takes it to a shelter with an open request.","स्वयंसेवक एक बंडल आरक्षित करता है और उसे ऐसे आश्रय स्थल तक पहुँचाता है जहाँ कंबलों की ज़रूरत है।"],
+        ["The shelter confirms receipt. Only then does the delivery count toward the donor’s total.","आश्रय स्थल कंबल मिलने की पुष्टि करता है। इसके बाद ही ये कंबल दानदाता की रसीद पर पहुँचाए गए दिखते हैं।"]
       ]
     },
     Donor: {
-      title:"Your first donation",
+      title:["Your first donation","आपका पहला दान"],
       steps:[
-        "Drop blankets at a collection point before recording them here.",
-        "Enter a sample alias, choose the location and record 5 to 50 blankets in multiples of five.",
-        "Save the receipt ID. Open Donation receipts to see when a shelter confirms delivery."
+        ["Drop blankets at a collection point before recording them here.","यहाँ दर्ज करने से पहले कंबल संग्रह केंद्र पर जमा करें।"],
+        ["Enter a sample alias, choose the location and record 5 to 50 blankets in multiples of five.","एक काल्पनिक उपनाम लिखें और संग्रह केंद्र चुनें। 5 से 50 तक कंबल दर्ज करें, जैसे 5, 10 या 15।"],
+        ["Save the receipt ID. Open Donation receipts to see when a shelter confirms delivery.","रसीद नंबर सँभालकर रखें। आश्रय स्थल से डिलीवरी की पुष्टि देखने के लिए ‘दान की रसीदें’ खोलें।"]
       ],
-      action:"Record a donation", path:"donate"
+      action:["Record a donation","दान दर्ज करें"], path:"donate"
     },
     Volunteer: {
-      title:"Your first pickup",
+      title:["Your first pickup","आपका पहला पिकअप"],
       steps:[
-        "Choose an available bundle and check the suggested shelter before claiming it.",
-        "Open My pickups and select Picked up once you have the blankets. If the destination closes, follow the redirect prompt.",
-        "Select Mark dropped off at the shelter. The shelter desk confirms receipt."
+        ["Choose an available bundle and check the suggested shelter before claiming it.","उपलब्ध बंडल चुनें। आरक्षित करने से पहले सुझाया गया आश्रय स्थल जाँचें।"],
+        ["Open My pickups and select Picked up once you have the blankets. If the destination closes, follow the redirect prompt.","कंबल मिल जाने पर ‘मेरे पिकअप’ खोलें और ‘बंडल ले लिया’ चुनें। अगर अनुरोध बंद हो जाए तो गंतव्य बदलने के निर्देश देखें।"],
+        ["Select Mark dropped off at the shelter. The shelter desk confirms receipt.","आश्रय स्थल पर कंबल देने के बाद ‘बंडल पहुँचा दिया’ चुनें। आश्रय केंद्र प्राप्ति की पुष्टि करेगा।"]
       ],
-      action:"Find a pickup", path:"pickups/available"
+      action:["Find a pickup","पिकअप खोजें"], path:"pickups/available"
     },
     Desk: {
-      title:"At the shelter desk",
+      title:["At the shelter desk","आश्रय केंद्र पर"],
       steps:[
-        "Open Shelter requests and enter the number of blankets still needed, including pending deliveries.",
-        "Open Confirm deliveries when a volunteer arrives. Check the bundle number and shelter.",
-        "Confirm only after receiving the blankets. Each confirmation reduces the request by five."
+        ["Open Shelter requests and enter the number of blankets still needed, including pending deliveries.","‘आश्रय स्थलों के अनुरोध’ खोलें। लंबित डिलीवरी सहित अभी जितने कंबल चाहिए, उनकी संख्या दर्ज करें।"],
+        ["Open Confirm deliveries when a volunteer arrives. Check the bundle number and shelter.","स्वयंसेवक के आने पर ‘डिलीवरी की पुष्टि करें’ खोलें। बंडल नंबर और आश्रय स्थल जाँचें।"],
+        ["Confirm only after receiving the blankets. Each confirmation reduces the request by five.","कंबल मिलने के बाद ही पुष्टि करें। हर पुष्टि के साथ अनुरोध में 5 कंबल कम हो जाते हैं।"]
       ],
-      action:"Manage requests", path:"shelters"
+      action:["Manage requests","अनुरोध सँभालें"], path:"shelters"
     }
   };
   let currentUser = null;
   const groupFor = user => volunteerNames.includes(user) ? "Volunteer" : user;
-  const displayName = user => user === "Desk" ? "Shelter desk" : user;
+  // Translate display names only. API identities, routes and aliases stay unchanged.
+  const hindiNames = {
+    Desk: "आश्रय केंद्र", Donor: "दानदाता", Volunteer: "स्वयंसेवक",
+    Karan: "करण", Vansh: "वंश", Dhruv: "ध्रुव", Satyam: "सत्यम",
+    "Railway shelter": "रेलवे आश्रय स्थल", "Lake shelter": "झील आश्रय स्थल", "Market shelter": "बाज़ार आश्रय स्थल",
+    "MP Nagar": "एमपी नगर", "New Market": "न्यू मार्केट", "Arera Colony": "अरेरा कॉलोनी",
+    "Kolar Road": "कोलार रोड", Shahpura: "शाहपुरा", Bairagarh: "बैरागढ़"
+  };
+  function displayName(value) {
+    return t(value === "Desk" ? "Shelter desk" : value, hindiNames[value] ?? value);
+  }
   const guide = document.getElementById("guide");
   const shell = document.getElementById("shell");
   const brand = document.querySelector(".brand");
@@ -994,15 +1178,15 @@ button{transition:background .2s}
   const seen = new Set();
   function openGuide(group,firstVisit=false) {
     const content = guides[group];
-    guideTitle.textContent = content.title;
+    guideTitle.textContent = t(...content.title);
     guideSteps.replaceChildren(...content.steps.map(text=>{
       const step = document.createElement("li");
-      step.textContent = text;
+      step.textContent = t(...text);
       return step;
     }));
     skipGuide.hidden = !content.path;
-    skipGuide.textContent = firstVisit ? "Skip to dashboard" : "Close";
-    startTask.textContent = content.action || "Choose a role";
+    skipGuide.textContent = firstVisit ? t("Skip to dashboard","सीधे डैशबोर्ड पर जाएँ") : t("Close","बंद करें");
+    startTask.textContent = content.action ? t(...content.action) : t("Choose a role","भूमिका चुनें");
     startTask.onclick = () => {
       guide.close();
       if (content.path) navigate(content.path);
@@ -1020,14 +1204,16 @@ button{transition:background .2s}
   switchRole.onclick = () => openChooser("welcome",location.hash.slice(2));
   chooseVolunteer.onclick = () => openChooser("volunteers",history.state?.resume);
   volunteers.innerHTML = volunteerNames.map(name=>
-    `<button class="choice" data-user="${name}"><b>${name}</b><span>Demo volunteer</span></button>`
+    `<button class="choice" data-user="${name}"><b></b><span></span></button>`
   ).join("");
   function refreshVolunteers() {
-    if (!state) return;
     for (const button of volunteers.children) {
-      const active = state.runs.filter(r=>r.owner===button.dataset.user && !r.done).length;
-      button.querySelector("span").textContent = active === 0 ? "No active pickups"
-        : active === 1 ? "1 active pickup" : active+" active pickups";
+      const name = button.dataset.user;
+      button.querySelector("b").textContent = displayName(name);
+      const active = state?.runs.filter(r => r.owner === name && !r.done).length;
+      button.querySelector("span").textContent = !state ? t("Demo volunteer","डेमो स्वयंसेवक")
+        : active === 0 ? t("No active pickups", "कोई पिकअप सक्रिय नहीं है")
+        : t(active === 1 ? "1 active pickup" : active + " active pickups", active + " सक्रिय पिकअप");
     }
   }
   welcome.addEventListener("click",event=>{
@@ -1054,19 +1240,24 @@ button{transition:background .2s}
     history.replaceState({user:currentUser,resume,fromRoles},"","#/"+view);
     roles.hidden = pickingName;
     volunteers.hidden = !pickingName;
-    introTitle.textContent = pickingName ? "Choose a volunteer" : "How would you like to help?";
+    introTitle.textContent = pickingName ? t("Choose a volunteer","स्वयंसेवक चुनें")
+      : t("How would you like to help?", "आप कैसे मदद करना चाहेंगे?");
     introText.textContent = pickingName
-      ? "Choose a demo name. Return with the same name to manage your pickups."
-      : "Get blankets to shelters in Bhopal. Choose a role to get started.";
+      ? t("Choose a demo name. Return with the same name to manage your pickups.",
+          "एक डेमो नाम चुनें। अपने पिकअप सँभालने के लिए अगली बार भी यही नाम चुनें।")
+      : t("Get blankets to shelters in Bhopal. Choose a role to get started.",
+          "भोपाल के आश्रय स्थलों तक कंबल पहुँचाएँ। शुरुआत करने के लिए अपनी भूमिका चुनें।");
     returnChoice.hidden = !pickingName && !currentUser;
-    returnChoice.textContent = pickingName ? "Back to roles" : "Continue as "+displayName(currentUser);
+    const name = displayName(currentUser);
+    returnChoice.textContent = pickingName ? t("Back to roles","भूमिकाओं पर वापस जाएँ")
+      : t("Continue as "+name, name+" के रूप में जारी रखें");
     returnChoice.onclick = () => {
       if (!pickingName) navigate(resume || "dashboard");
       else if (fromRoles) history.back();
       else navigate("welcome");
     };
     refreshVolunteers();
-    document.title = (pickingName ? "Choose a volunteer" : "Welcome")+" · WarmLink";
+    document.title = (pickingName ? introTitle.textContent : t("Welcome","स्वागत है"))+" · WarmLink";
     if (!initial) {
       window.scrollTo(0,0);
       introTitle.focus({preventScroll:true});
@@ -1095,7 +1286,7 @@ button{transition:background .2s}
     shell.hidden = choosing;
     skipLink.hash = choosing ? "introTitle" : "pageTitle";
     brand.hash = choosing ? "/welcome" : "/dashboard";
-    brand.setAttribute("aria-label",choosing ? "WarmLink home" : "WarmLink dashboard");
+    brand.setAttribute("aria-label",choosing ? t("WarmLink home","WarmLink होम") : t("WarmLink dashboard","WarmLink डैशबोर्ड"));
     if (choosing) return showChooser(path,initial);
     activeRole.textContent = displayName(currentUser);
     const group = groupFor(currentUser);
@@ -1108,12 +1299,13 @@ button{transition:background .2s}
     history.replaceState({user:currentUser}, "", "#/"+current);
     if (menu.dataset.group !== group) {
       menu.dataset.group = group;
-      menu.innerHTML = `<small>${group === "Desk" ? "Shelter desk" : group}</small>` +
+      menu.innerHTML = `<small></small>` +
         items.map(key => `<a data-page="${key}" href="#/${key}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
             stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${pages[key][2]}"/></svg> </a>`).join("");
-      updateMenuLabels();
     }
+    menu.querySelector("small").textContent = displayName(group);
+    updateMenuLabels();
     for (const link of menu.querySelectorAll("a")) {
       if (link.dataset.page === view) link.setAttribute("aria-current","page");
       else link.removeAttribute("aria-current");
@@ -1128,8 +1320,9 @@ button{transition:background .2s}
       lastCards = undefined;
     }
     pageTitle.textContent = view === "dashboard"
-      ? {Volunteer:"Blanket dispatch",Donor:"Donation desk",Desk:"Shelter coordination"}[group]
-      : pages[view][0];
+      ? {Volunteer:t("Blanket dispatch","कंबल वितरण"), Donor:t("Donation desk","दान केंद्र"),
+         Desk:t("Shelter coordination","आश्रय स्थलों का समन्वय")}[group]
+      : t(...pages[view][0]);
     document.title = pageTitle.textContent + " · WarmLink";
     render();
     if (!initial && (filters.hidden || !filters.contains(document.activeElement))) {
@@ -1191,26 +1384,51 @@ button{transition:background .2s}
       }))
       .sort((a, b) => a.temp - b.temp || b.need - b.held - (a.need - a.held));
     const donor=user==="Donor";
-    if (view === "handoffs") updateBundles(handoffs,list.map((r,i)=>r.pending?`<article id="handoff-${i}" tabindex="-1"><div><b>Bundle B${i+1} · ${state.sites[r.site].name}</b><span>5 blankets from ${r.name} · ${r.owner} ${r.receipt?"· #"+r.receipt.slice(0,8):""}</span></div><button id="confirm-${i}" aria-label="Confirm receipt of B${i+1} at ${state.sites[r.site].name}" onclick="act('confirm',${i},${r.site})">Confirm receipt</button></article>`:"").join("")||"<p>No handoffs waiting.</p>");
-    if(!place.options.length)list.slice(0,6).forEach((r,i)=>place.add(new Option(r.name,i)));
+    if (view === "handoffs") updateBundles(handoffs,list.map((r,i)=>{
+      if (!r.pending) return "";
+      const site = displayName(state.sites[r.site].name);
+      const point = displayName(r.name);
+      const bundle = "B"+(i+1);
+      return `<article id="handoff-${i}" tabindex="-1"><div><b>${t("Bundle","बंडल")} ${bundle} · ${site}</b>
+        <span>${t(`5 blankets from ${point}`,`${point} से 5 कंबल`)} · ${displayName(r.owner)} ${r.receipt?"· #"+r.receipt.slice(0,8):""}</span></div>
+        <button id="confirm-${i}" aria-label="${t(`Confirm receipt of ${bundle} at ${site}`,`${site} पर ${bundle} की प्राप्ति की पुष्टि करें`)}"
+          onclick="act('confirm',${i},${r.site})">${t("Confirm receipt","प्राप्ति की पुष्टि करें")}</button></article>`;
+    }).join("") || `<p>${t("No handoffs waiting.","किसी डिलीवरी की पुष्टि बाकी नहीं है।")}</p>`);
+    list.slice(0,6).forEach((r,i)=>{
+      const name = displayName(r.name);
+      if (!place.options[i]) place.add(new Option(name,i));
+      else if (place.options[i].text !== name) place.options[i].text = name;
+    });
     const entries=new Map();
     for(const r of list)if(r.receipt){
       if(!entries.has(r.receipt))entries.set(r.receipt,{...r,total:0,sent:0,waiting:0});
       const row=entries.get(r.receipt);row.total+=5;if(r.done)row.sent+=5;if(r.pending)row.waiting+=5;
     }
     ledger.replaceChildren();
-    ledger.innerHTML="<h3>Recent donation receipts</h3>"+(entries.size?"":"<span>Your first receipt will appear here.</span>");
+    ledger.innerHTML = `<h3>${t("Recent donation receipts","दान की हाल की रसीदें")}</h3>` +
+      (entries.size ? "" : `<span>${t("Your first receipt will appear here.","आपकी पहली रसीद यहाँ दिखेगी।")}</span>`);
     for(const entry of [...entries.values()].reverse().slice(0,5)){
       const el=document.createElement("article");
-      el.textContent=entry.alias+" · "+entry.name+" · "+entry.sent+" of "+entry.total+" delivered · #"+entry.receipt.slice(0,8);
+      const progress = t(`${entry.sent} of ${entry.total} delivered`,`${entry.total} में से ${entry.sent} कंबल पहुँचाए गए`);
+      el.textContent = `${entry.alias} · ${displayName(entry.name)} · ${progress} · #${entry.receipt.slice(0,8)}`;
       const status=document.createElement("b");
-      status.textContent=entry.waiting?entry.waiting+" awaiting confirmation":entry.sent===entry.total?"Complete":"In progress";
+      status.textContent = entry.waiting ? entry.waiting + t(" awaiting confirmation"," की पुष्टि बाकी है")
+        : entry.sent === entry.total ? t("Complete","पूरा हुआ") : t("In progress","जारी है");
       el.append(status);ledger.append(el);
     }
     const delivered=needs.reduce((sum,x)=>sum+x.sent,0);
     const total=needs.reduce((sum,x)=>sum+x.need+x.sent,0);
-    document.getElementById("summary").textContent=delivered+" of "+total+" requested blankets delivered · "+entries.size+" new drop-offs · "+(list.length-6)*5+" blankets added";
-    chart.innerHTML=needs.map(x=>`<div><b>${x.name}</b><div class="track"><i style="width:${100*x.sent/(x.sent+x.need||1)}%"></i><u style="width:${100*x.held/(x.sent+x.need||1)}%"></u></div><span>${x.sent} delivered · ${x.held} reserved · ${x.need-x.held} open</span></div>`).join("");
+    const added = (list.length-6)*5;
+    document.getElementById("summary").textContent = t(
+      `${delivered} of ${total} requested blankets delivered · ${entries.size} new drop-offs · ${added} blankets added`,
+      `माँगे गए ${total} में से ${delivered} कंबल पहुँचाए गए · ${entries.size} नए दान · ${added} कंबल जोड़े गए`
+    );
+    function progressBar(x, remaining) {
+      const count = x.sent + x.need || 1;
+      return `<div class="track"><i style="width:${100*x.sent/count}%"></i><u style="width:${100*x.held/count}%"></u></div>
+        <span>${x.sent} ${t("delivered","पहुँचाए गए")} · ${x.held} ${t("reserved","आरक्षित")} · ${x.need-x.held} ${remaining}</span>`;
+    }
+    chart.innerHTML = needs.map(x=>`<div><b>${displayName(x.name)}</b>${progressBar(x,t("open","बाकी"))}</div>`).join("");
     const best = needs.find((x) => x.need > x.held);
     if (view === "map") try {draw(needs,best,list)} catch(error){
       console.warn(error);
@@ -1222,11 +1440,43 @@ button{transition:background .2s}
     const stock = list.filter((r) => !r.owner).length * 5;
     const diverted=list.filter(r=>r.carrying && r.site===null);
     const shortfall = Math.max(0, gap - stock - diverted.length*5);
-    updateBundles(reroutes,list.map((r,i)=>r.carrying && r.site===null ?
-      `<article id="reroute-${i}" tabindex="-1" style="background:#fff0db"><div><b>B${i+1} · Destination closed</b><span>${r.owner} still has five blankets from ${r.name}. ${best?"Choose the next shelter.":"Return them to the collection point."}</span></div>
-      ${user===r.owner?`<div class="bundle-actions">${best?`<button id="redirect-${i}" aria-label="Redirect to ${best.name} · B${i+1}" onclick="act('redirect',${i},${best.i})">Redirect to ${best.name}</button>`:""} <button class="secondary" id="return-${i}" aria-label="Confirm physical return of B${i+1} to ${r.name}" onclick="if(confirm('Already returned to ${r.name}?'))act('return',${i},0)">Confirm physical return</button></div>`:""}</article>`:"").join(""));
+    updateBundles(reroutes,list.map((r,i)=>{
+      if (!r.carrying || r.site !== null) return "";
+      const owner = displayName(r.owner), point = displayName(r.name);
+      const status = t(`${owner} still has five blankets from ${point}.`,`${point} से लिए गए पाँच कंबल अभी भी ${owner} के पास हैं।`);
+      const instruction = best ? t("Choose the next shelter.","अगला आश्रय स्थल चुनें।")
+        : t("Return them to the collection point.","इन्हें संग्रह केंद्र पर लौटा दें।");
+      const redirect = best && t(`Redirect to ${displayName(best.name)}`,`${displayName(best.name)} भेजें`);
+      return `<article id="reroute-${i}" tabindex="-1">
+        <div><b>B${i+1} · ${t("Destination closed","आश्रय स्थल ने अनुरोध बंद कर दिया है")}</b><span>${status} ${instruction}</span></div>
+        ${user === r.owner ? `<div class="bundle-actions">
+          ${best ? `<button id="redirect-${i}" aria-label="${redirect} · B${i+1}" onclick="act('redirect',${i},${best.i})">${redirect}</button>` : ""}
+          <button class="secondary" id="return-${i}"
+            aria-label="${t(`Confirm physical return of B${i+1} to ${point}`,`${point} पर B${i+1} लौटाने की पुष्टि करें`)}"
+            data-confirm="${t(`Already returned to ${point}?`,`क्या आपने बंडल ${point} पर लौटा दिया है?`)}"
+            onclick="if(confirm(this.dataset.confirm))act('return',${i},0)">${t("Confirm physical return","बंडल लौटाने की पुष्टि करें")}</button>
+        </div>` : ""}</article>`;
+    }).join(""));
 
-    priority.innerHTML = `<div><b>${!gap ? "All requests covered" : diverted.length ? "Redirect carried bundles first" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : diverted.length ? "See the destination change above." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
+    let headline, instruction;
+    if (!gap) {
+      headline = t("All requests covered","सभी अनुरोधों के लिए कंबल आवंटित हैं");
+      instruction = t("No more pickups needed right now.","अभी और पिकअप की ज़रूरत नहीं है।");
+    } else if (diverted.length) {
+      headline = t("Redirect carried bundles first","पहले रास्ते में मौजूद बंडलों का गंतव्य बदलें");
+      instruction = t("See the destination change above.","ऊपर गंतव्य में बदलाव देखें।");
+    } else if (!stock) {
+      headline = t("No unclaimed bundles","कोई बंडल उपलब्ध नहीं है");
+      instruction = t("All remaining stock is assigned or delivered.","सभी कंबल आवंटित हो चुके हैं या पहुँचाए जा चुके हैं।");
+    } else {
+      headline = t("Next pickup","अगला पिकअप")+" → "+displayName(best.name);
+      const open = best.need - best.held;
+      instruction = best.temp+"°C · "+t(`Coldest shelter with open demand · ${open} blankets unassigned`,
+        `कंबल माँगने वाले आश्रय स्थलों में सबसे ठंडा · ${open} कंबल अनावंटित`);
+    }
+    const supply = shortfall ? shortfall + t(" more blankets to source"," और कंबल चाहिए")
+      : t("Enough stock for current requests","मौजूदा अनुरोधों के लिए पर्याप्त कंबल हैं");
+    priority.innerHTML = `<div><b>${headline}</b><span>${instruction}</span></div><b>${supply}</b>`;
     const groups = {
       all: () => true,
       available: r => !r.owner,
@@ -1241,28 +1491,46 @@ button{transition:background .2s}
       taskLink.textContent = label;
       taskLink.href = "#/"+target;
     }
-    if (donor) task("Have blankets to give?", "Record blankets already at a collection point.", "Record donation →", "donate");
-    else if (desk && waiting) task("Deliveries awaiting confirmation", waiting*5+" blankets · "+waiting+(waiting===1?" delivery":" deliveries"), "Review deliveries →", "handoffs");
-    else if (desk) task("No deliveries waiting", "Keep the number of blankets each shelter needs up to date.", "Manage requests →", "shelters");
+    if (donor) task(t("Have blankets to give?", "कंबल दान करना चाहते हैं?"),
+      t("Record blankets already at a collection point.", "संग्रह केंद्र पर जमा किए गए कंबल दर्ज करें।"),
+      t("Record donation →", "दान दर्ज करें →"), "donate");
+    else if (desk && waiting) task(t("Deliveries awaiting confirmation", "डिलीवरी की पुष्टि बाकी है"),
+      t(`${waiting*5} blankets · ${waiting} ${waiting===1?"delivery":"deliveries"}`,`${waiting*5} कंबल · ${waiting} डिलीवरी`),
+      t("Review deliveries →", "डिलीवरी जाँचें →"), "handoffs");
+    else if (desk) task(t("No deliveries waiting", "किसी डिलीवरी की पुष्टि बाकी नहीं है"),
+      t("Keep the number of blankets each shelter needs up to date.", "हर आश्रय स्थल में ज़रूरत के हिसाब से कंबलों की संख्या अपडेट करें।"),
+      t("Manage requests →", "अनुरोध सँभालें →"), "shelters");
     else if (active.length) {
       const next = active.find(r => !r.pending);
-      const route = next ? next.name+" → "+(state.sites[next.site]?.name || "Needs redirect") : "Awaiting shelter confirmation";
+      const destination = next && state.sites[next.site];
+      const route = next ? displayName(next.name)+" → "+(destination ? displayName(destination.name) : t("Needs redirect","गंतव्य बदलें"))
+        : t("Awaiting shelter confirmation","आश्रय स्थल की पुष्टि बाकी है");
       const pendingBlankets = active.filter(r=>r.pending).length*5;
-      const detail = active.length*5+" blankets reserved" + (pendingBlankets && next ? " · "+pendingBlankets+" awaiting confirmation" : "");
-      task(route, detail, "View my pickups →", "mine");
+      const detail = active.length*5+t(" blankets reserved"," कंबल आरक्षित") +
+        (pendingBlankets && next ? " · "+pendingBlankets+t(" awaiting confirmation"," की पुष्टि बाकी है") : "");
+      task(route, detail, t("View my pickups →", "मेरे पिकअप देखें →"), "mine");
     }
-    else if (best && stock) task("Ready for a pickup?", "Choose a collection point for a bundle of five blankets.", "Find a pickup →", "pickups/available");
-    else task("No pickups needed right now", "Check current requests at each shelter.", "View shelters →", "shelters");
+    else if (best && stock) task(t("Ready for a pickup?", "पिकअप के लिए तैयार हैं?"),
+      t("Choose a collection point for a bundle of five blankets.", "पाँच कंबलों का बंडल लेने के लिए संग्रह केंद्र चुनें।"),
+      t("Find a pickup →", "पिकअप खोजें →"), "pickups/available");
+    else task(t("No pickups needed right now", "अभी पिकअप की ज़रूरत नहीं है"),
+      t("Check current requests at each shelter.", "हर आश्रय स्थल के मौजूदा अनुरोध देखें।"),
+      t("View shelters →", "आश्रय स्थल देखें →"), "shelters");
+    const labels = {
+      all: t("All","सभी"),
+      available: t("Available","उपलब्ध"),
+      delivered: t("Delivered","पहुँचाए गए"),
+    };
     for (const button of filters.children) {
       const key = button.dataset.filter;
       button.setAttribute("aria-pressed",key === filter);
-      button.textContent = key[0].toUpperCase()+key.slice(1)+" · "+list.filter(groups[key]).length;
+      button.textContent = labels[key]+" · "+list.filter(groups[key]).length;
     }
     stats.innerHTML = [
-      [list.filter((r) => !r.owner).length * 5, "Available"],
-      [list.filter((r) => r.owner && !r.done).length * 5, "Reserved"],
-      [gap, "Unassigned"],
-      [list.filter((r) => r.done).length * 5, "Delivered"],
+      [stock, labels.available],
+      [list.filter((r) => r.owner && !r.done).length * 5, t("Reserved","आरक्षित")],
+      [gap, t("Unassigned","अनावंटित")],
+      [delivered, labels.delivered],
     ]
       .map(([n, l]) => "<div><strong>" + n + "</strong><br>" + l + "</div>")
       .join("");
@@ -1270,9 +1538,10 @@ button{transition:background .2s}
     const siteCards = needs
       .map(
         (x) =>
-          `<article class="${best === x ? "first" : ""}">${best === x ? '<span class="tag">Highest priority</span>' : ""}<div class=line><b>${x.name}</b><b>${x.temp}°C</b></div>
-          <div class="track"><i style="width:${(100 * x.sent) / (x.sent + x.need || 1)}%"></i><u style="width:${(100 * x.held) / (x.sent + x.need || 1)}%"></u></div>
-          <span>${x.sent} delivered · ${x.held} reserved · ${x.need - x.held} unassigned</span>
+          `<article class="${best === x ? "first" : ""}">
+          ${best === x ? `<span class="tag">${t("Highest priority","सर्वोच्च प्राथमिकता")}</span>` : ""}
+          <div class=line><b>${displayName(x.name)}</b><b>${x.temp}°C</b></div>
+          ${progressBar(x,t("unassigned","अनावंटित"))}
           ${desk ? requestForm(x,list) : ""}</article>`,
       )
       .join("");
@@ -1293,28 +1562,30 @@ button{transition:background .2s}
             ? ""
             : bundleCard(r,i,user,best),
         )
-        .join("") || "<article>No pickups in this view.</article>");
+        .join("") || `<article>${t("No pickups in this view.","इस सूची में कोई पिकअप नहीं है।")}</article>`);
   }
   function bundleCard(run,id,user,best) {
     const destination = run.owner ? state.sites[run.site] : best;
-    const name = "B"+(id+1)+" · "+run.name;
+    const target = destination ? displayName(destination.name)
+      : run.carrying ? t("Needs redirect","गंतव्य बदलें") : t("No open requests","कोई अनुरोध बाकी नहीं है");
+    const name = "B"+(id+1)+" · "+displayName(run.name);
     function button(action,label,site) {
       return `<button id="${action}-${id}" class="${action==="release"?"secondary":""}"
-        aria-label="${label} · ${name} to ${destination.name}"
+        aria-label="${label} · ${t(`${name} to ${target}`,`${name} से ${target} तक`)}"
         onclick="act('${action}',${id},${site})">${label}</button>`;
     }
     let controls;
-    if (run.done) controls = "✓ Delivered · "+run.owner;
-    else if (run.pending) controls = "Awaiting shelter confirmation";
-    else if (run.carrying && run.site === null) controls = "In transit · "+run.owner;
+    if (run.done) controls = t("✓ Delivered · ","✓ पहुँचाए गए · ")+displayName(run.owner);
+    else if (run.pending) controls = t("Awaiting shelter confirmation","आश्रय स्थल की पुष्टि बाकी है");
+    else if (run.carrying && run.site === null) controls = t("In transit · ","रास्ते में · ")+displayName(run.owner);
     else if (run.owner === user) controls = run.carrying
-      ? button("deliver","Mark dropped off",run.site)
-      : `<div class="bundle-actions">${button("release","Release",run.site)} ${button("pickup","Picked up",run.site)}</div>`;
-    else if (run.owner) controls = (run.carrying ? "In transit · " : "Reserved · ")+run.owner;
-    else controls = best ? button("claim","Claim pickup",best.i) : "Available";
+      ? button("deliver",t("Mark dropped off","बंडल पहुँचा दिया"),run.site)
+      : `<div class="bundle-actions">${button("release",t("Release","आरक्षण छोड़ें"),run.site)} ${button("pickup",t("Picked up","बंडल ले लिया"),run.site)}</div>`;
+    else if (run.owner) controls = (run.carrying ? t("In transit · ","रास्ते में · ") : t("Reserved · ","आरक्षित · "))+displayName(run.owner);
+    else controls = best ? button("claim",t("Claim pickup","पिकअप आरक्षित करें"),best.i) : t("Available","उपलब्ध");
     return `<article id="bundle-${id}" tabindex="-1"><div><b>${name}</b>
       ${run.receipt?"· #"+run.receipt.slice(0,8):""}
-      <span>5 blankets → ${destination?.name || (run.carrying ? "Needs redirect" : "No open requests")}</span></div>${controls}</article>`;
+      <span>${t("5 blankets","5 कंबल")} → ${target}</span></div>${controls}</article>`;
   }
   const bundleMarkup = new WeakMap();
   function updateBundles(container,html) {
@@ -1333,15 +1604,17 @@ button{transition:background .2s}
   }
   function requestForm(site,list) {
     const minimum = list.filter(r=>r.pending && r.site===site.i).length*5;
+    const name = displayName(site.name);
     return `<form onsubmit="event.preventDefault();act('update',0,${site.i},this.elements.need.valueAsNumber)">
-      <label for="n${site.i}">Outstanding blankets</label>
+      <label for="n${site.i}">${t("Outstanding blankets","अभी कितने कंबल चाहिए?")}</label>
       <div class="request-controls">
         <input id="n${site.i}" data-site="${site.i}" name="need" type="number" inputmode="numeric" required
           min="${minimum}" max="500" step="5" value="${site.need}" aria-describedby="limit${site.i} n${site.i}Error"
-          aria-label="Outstanding blankets at ${site.name}">
-        <button id="update${site.i}" aria-label="Update ${site.name}">Update</button>
+          aria-label="${t(`Outstanding blankets at ${name}`,`${name} में अभी कितने कंबल चाहिए?`)}">
+        <button id="update${site.i}" aria-label="${t(`Update ${name}`,`${name} का अनुरोध अपडेट करें`)}">${t("Update","अपडेट करें")}</button>
       </div>
-      <span id="limit${site.i}">Minimum ${minimum} including pending deliveries. Use multiples of 5.</span>
+      <span id="limit${site.i}">${t(`Minimum ${minimum} including pending deliveries. Use multiples of 5.`,
+        `लंबित डिलीवरी सहित कम से कम ${minimum} कंबल। 5 के गुणज में संख्या दर्ज करें।`)}</span>
       <span class="field-error" id="n${site.i}Error"></span>
     </form>`;
   }
@@ -1359,9 +1632,16 @@ button{transition:background .2s}
     [23.274, 77.339],
   ];
   let readings = null,
+    readingTime,
     group,
     pending = false;
   const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.2, (a[1] - b[1]) * 102.2);
+  function labelMapControl(container, selector, label) {
+    const control = container.querySelector(selector);
+    if (!control) return;
+    control.title = label;
+    control.setAttribute("aria-label",label);
+  }
   function draw(needs, best, list, fallback=false) {
     const plot=document.getElementById("plot"),detail=document.getElementById("detail"),suggestion=document.getElementById("suggestion");
     const available=points.map((_,i)=>list.filter((r,j)=>(r.point??j)===i&&!r.owner).length);
@@ -1370,48 +1650,47 @@ button{transition:background .2s}
       .filter((x) => available[x.i]>0)
       .sort((a, b) => a.d - b.d);
     const near = best && order[0];
-    suggestion.textContent = near
-      ? list[near.i].name +
-        " → " +
-        best.name +
-        " · " +
-        near.d.toFixed(1) +
-        " km straight line"
-      : "No pickup to suggest";
+    if (near) {
+      const distance = near.d.toFixed(1);
+      suggestion.textContent = displayName(list[near.i].name) + " → " + displayName(best.name) +
+        " · " + t(distance + " km straight line", "सीधी दूरी " + distance + " किमी");
+    } else suggestion.textContent = t("No pickup to suggest", "पिकअप के लिए कोई सुझाव नहीं है");
     const pins = [
       ...needs.map((x) => ({
         p: shelters[x.i],
         symbol:"S",
         label:
-          x.name + " · " + x.temp + "°C · " + (x.need - x.held) + " unassigned",
+          displayName(x.name) + " · " + x.temp + "°C · " + (x.need - x.held) + t(" unassigned", " अनावंटित"),
         color: "#b04d19",
       })),
       ...points.map((p, i) => ({
         p,
         symbol:available[i] ? "+" : "−",
         label:
-          list[i].name +
+          displayName(list[i].name) +
           " · " +
-          (available[i]*5)+" blankets available",
+          (available[i]*5) + t(" blankets available", " कंबल उपलब्ध"),
         color: !available[i] ? "#435563" : "#087662",
       })),
     ];
     const items = rows => rows.map(pin=>`<li>${pin.label}</li>`).join("");
-    locations.innerHTML = `<h3>Shelters</h3><ul>${items(pins.slice(0,needs.length))}</ul>
-      <h3>Collection points</h3><ul>${items(pins.slice(needs.length))}</ul>`;
+    locations.innerHTML = `<h3>${t("Shelters","आश्रय स्थल")}</h3><ul>${items(pins.slice(0,needs.length))}</ul>
+      <h3>${t("Collection points","संग्रह केंद्र")}</h3><ul>${items(pins.slice(needs.length))}</ul>`;
     if (!locations.hidden) return;
     if (fallback || !window.L) {
       plot.classList.toggle("location-list",compact.matches);
       if (compact.matches) {
-        detail.textContent = "Map unavailable. Showing shelters and collection points.";
+        detail.textContent = t("Map unavailable. Showing shelters and collection points.",
+          "नक्शा उपलब्ध नहीं है। आश्रय स्थलों और संग्रह केंद्रों की सूची दिखाई गई है।");
         plot.innerHTML = pins.map(({label})=>`<div>${label}</div>`).join("");
         return;
       }
-      detail.textContent="Coordinate view · Select a point for details.";
+      detail.textContent = pins.find(pin => String(pin.p) === detail.dataset.point)?.label ||
+        t("Coordinate view · Select a point for details.", "निर्देशांक दृश्य · जानकारी के लिए कोई बिंदु चुनें।");
       plot.innerHTML = pins
         .map(
           ({ p, label, color, symbol }) =>
-            `<button class="pin ${symbol==="S"?"shelter":"point"}" title="${label}" aria-label="${label}" style="--pin:${color};left:${7 + (p[1] - 77.339) * 870}%;top:${8 + (23.274 - p[0]) * 880}%" onclick="detail.textContent=this.title">${symbol}</button>`,
+            `<button class="pin ${symbol==="S"?"shelter":"point"}" title="${label}" aria-label="${label}" style="--pin:${color};left:${7 + (p[1] - 77.339) * 870}%;top:${8 + (23.274 - p[0]) * 880}%" onclick="detail.dataset.point='${p}';detail.textContent=this.title">${symbol}</button>`,
         )
         .join("");
       return;
@@ -1431,10 +1710,16 @@ button{transition:background .2s}
           '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       }).addTo(cityMap);
       group = L.layerGroup().addTo(cityMap);
-      detail.textContent =
-        "Select a marker for details. Dashed line shows direct distance.";
+      cityMap.on("popupopen", ({popup}) => {
+        labelMapControl(popup.getElement(), ".leaflet-popup-close-button", t("Close popup", "पॉपअप बंद करें"));
+      });
     }
+    detail.textContent = t("Select a marker for details. Dashed line shows direct distance.",
+      "जानकारी के लिए कोई निशान चुनें। बिंदीदार रेखा सीधी दूरी दिखाती है।");
+    labelMapControl(plot, ".leaflet-control-zoom-in", t("Zoom in", "ज़ूम इन करें"));
+    labelMapControl(plot, ".leaflet-control-zoom-out", t("Zoom out", "ज़ूम आउट करें"));
     const focusedPin = plot.contains(document.activeElement) ? document.activeElement.id : "";
+    const openPin = group.getLayers().find(layer => layer.isPopupOpen())?.getElement().id;
     group.clearLayers();
     if (near)
       L.polyline([near.p, shelters[best.i]], {
@@ -1455,12 +1740,28 @@ button{transition:background .2s}
           marker.togglePopup();
         }
       });
+      if (element.id === openPin) marker.openPopup();
       if (element.id === focusedPin) element.focus({preventScroll:true});
     });
+  }
+  function updateWeatherLabel() {
+    if (!readings) {
+      sourceLabel.textContent = pending
+        ? t("Checking weather · Sample temperatures", "मौसम की जाँच जारी है · उदाहरण के तापमान")
+        : t("Weather unavailable · Sample temperatures", "मौसम की जानकारी उपलब्ध नहीं है · उदाहरण के तापमान");
+      return;
+    }
+    const time = readingTime.toLocaleTimeString(t("en-IN","hi-IN"), {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    sourceLabel.textContent = t("Model estimates · " + time + " IST", "मॉडल का अनुमान · " + time + " (भारतीय समय)");
   }
   async function weather() {
     if (pending) return;
     pending = true;
+    updateWeatherLabel();
     try {
       const response = await fetch(
         "https://api.open-meteo.com/v1/forecast?latitude=23.267,23.248,23.235&longitude=77.413,77.397,77.401&current=temperature_2m&timeformat=unixtime",
@@ -1479,22 +1780,30 @@ button{transition:background .2s}
       )
         throw Error();
       readings = rows.map((x) => x.current.temperature_2m);
-      sourceLabel.textContent =
-        "Model estimates · " +
-        new Date(rows[0].current.time * 1000).toLocaleTimeString("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-        }) +
-        " IST";
+      readingTime = new Date(rows[0].current.time * 1000);
     } catch {
       readings = null;
-      sourceLabel.textContent = "Weather unavailable · Sample temperatures";
     } finally {
       pending = false;
+      updateWeatherLabel();
     }
     if (state) render();
   }
+  function updateBoardLanguage() {
+    updateMapToggle();
+    updateWeatherLabel();
+    if (!state) detail.textContent = t("Select a point for details.", "जानकारी के लिए कोई बिंदु चुनें।");
+    if (statusBox.dataset.failed) showConnectionError();
+    if (msg.textContent) showFeedback(msg.dataset.action, true);
+    if (actionError.textContent) showFeedback(actionError.dataset.action, false);
+    if (!proof.hidden) showTestResult();
+    for (const input of document.querySelectorAll("input[aria-invalid]")) showFieldError(input);
+  }
+  document.addEventListener("warmlink-language", () => {
+    updateBoardLanguage();
+    showPage(true);
+  });
+  updateBoardLanguage();
   const script = document.createElement("script");
   script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
   script.onload = () => {
