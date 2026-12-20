@@ -21,6 +21,7 @@ page=replaceBlock(page,"</style><link",'<a class="skip"',`
   #account {margin-bottom:16px}
 </style>
 <meta name="referrer" content="no-referrer">
+<<<<<<< HEAD
 <body class="choosing">`);
 page=page.replace('<button id="switchRole"', '<button hidden id="switchRole"');
 page=replaceBlock(page,'<main id="welcome"','<dialog id="guide"',`
@@ -49,6 +50,20 @@ code=replaceBlock(code,"  function restorePage(", '  window.addEventListener("ha
   }
 `);
 code=code.replace('const choosing = !currentUser || path === "welcome" || path === "volunteers";','const choosing = false;');
+=======
+<section id="gate" style="max-width:620px;margin:10vh auto">
+<small>WARMLINK / BHOPAL</small><h1>Winter relief dispatch</h1>
+<p id="hint">Shared pilot for invited volunteers, donors and shelter staff. Use sample data only.</p>
+<button id="login" style="background:#ffd3a1;color:#163c36">Sign in with Cognito</button>
+<button id="leave">Sign out</button></section>
+<div id="workspace" hidden>`);
+page=replaceBlock(page,'  <button id="switchRole"','</header>',
+  `  <button id="switchRole" hidden><span id="activeRole"></span></button>
+  <label>Signed in as <select disabled id="role"></select></label>
+  <button onclick="document.getElementById('leave').click()">Sign out</button>`);
+page=page.replace('<main id="welcome">','<main id="welcome" hidden>');
+page=page.replace("Local demo with","Shared AWS pilot with").replace("Demo profiles","Pilot profiles");
+>>>>>>> 6f5c354bdc9e0a0711cd3aaa3a82656326dffcaf
 code=replaceBlock(code,'      if(data==="replay")','      const next = await res.json();',
   `      const res=await window.boardRequest(data,state?.version);
       if(data==="replay")return res.json();

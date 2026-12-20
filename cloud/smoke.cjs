@@ -59,12 +59,13 @@ async function session(browser,user,width){
     assert.equal(await k.p.textContent("#pageTitle"),"Blanket dispatch");
     await k.click("Run dispatch test");
     await k.p.waitForSelector('#proof:has-text("Cedar denies")');
-    await k.nav("pickups");await k.click("Claim pickup");await k.nav("mine");
+    await k.nav("pickups");await k.click("Claim pickup");
+    await k.p.waitForSelector("#delivery:visible");
     await k.click("Picked up");await k.p.waitForSelector('button:has-text("Mark dropped off")');
     const desk=await session(browser,"Desk",1280);
     await desk.nav("shelters");await desk.p.fill("#n0","0");await desk.click("Update");
-    await k.click("Redirect to Lake shelter");await k.click("Mark dropped off");
-    await desk.nav("handoffs");await desk.click("Confirm receipt");
+    await k.click("Redirect to Lake shelter");await k.click("Mark dropped off");await k.click("Confirm drop-off");
+    await desk.nav("handoffs");await desk.click("Confirm receipt");await desk.p.click("#acceptReview");
     await desk.nav("dashboard");await desk.p.waitForSelector('#stats strong:text-is("5")');
     assert.equal(current.board.runs[0].done,true);
     assert.equal(current.version,6);
