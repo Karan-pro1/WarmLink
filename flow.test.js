@@ -31,6 +31,61 @@ test("Reduced demand frees surplus reservations", () => {
   assert.equal(s.runs[1].owner, null);
   assert(run("release", 0));
 });
+test("Delivery timestamps follow custody, including a redirect and confirmation",()=>{
+  const s=seed(), bundle=s.runs[0];
+  const act=(action,site=0,user="Karan")=>change(s,{action,id:0,user,site,need:0});
+  assert(act("claim"));
+  assert(act("pickup"));
+  assert(act("update",0,"Desk"));
+  assert.equal(bundle.site,null);
+  assert(act("redirect",1));
+  assert(act("deliver",1));
+  assert.equal(s.sites[1].need,15);
+  assert(act("confirm",1,"Desk"));
+  const times=["claimedAt","pickedUpAt","redirectedAt","droppedAt","confirmedAt"].map(key=>Date.parse(bundle[key]));
+  assert(times.every(Number.isFinite));
+  assert.deepEqual(times,[...times].sort((a,b)=>a-b));
+  assert.equal(s.sites[1].need,10);
+  assert(!change(s,{action:"report",id:0,user:"Karan",site:1,reason:"delay"}));
+});
+test("Only the owner reports and only the desk resolves without confirming",()=>{
+  const s=seed(), r=s.runs[0];
+  const act=(action,user="Karan",reason="delay",site=0)=>change(s,{action,id:0,user,site,reason});
+  assert(!act("report"));
+  assert(act("claim"));
+  assert(!act("report","Vansh"));
+  assert(!act("report","Karan","unknown"));
+  assert(!act("report","Karan","delay",1));
+  assert(act("report"));
+  assert(!act("report"));
+  assert(!act("resolve"));
+  assert(act("resolve","Desk"));
+  assert(!act("resolve","Desk"));
+  assert(r.issue.resolvedAt);
+  assert(!r.done && !r.pending && !r.carrying);
+  assert.equal(s.sites[0].need,20);
+  assert(act("pickup"));assert(act("deliver"));assert(act("report","Karan","handoff"));
+  assert(act("confirm","Desk"));
+  assert(r.issue.resolvedAt);
+  assert.equal(s.sites[0].need,15);
+});
+test("A new assignment never inherits pickup times or problems, even after a closure",()=>{
+  for (const end of ["release","closure","return"]) {
+    const s=seed(), r=s.runs[0];
+    const act=(action,user="Karan")=>change(s,{action,id:0,user,site:0,need:0,reason:"collection"});
+    assert(act("claim"));
+    if (end==="return") assert(act("pickup"));
+    if (end==="return") assert(act("update","Desk"));
+    assert(act("report"));
+    if (end==="closure") assert(act("update","Desk"));
+    else assert(act(end));
+    assert.equal(r.owner,null);
+    for (const key of ["issue","claimedAt","pickedUpAt","redirectedAt"]) assert.equal(r[key],undefined);
+    assert(change(s,{action:"claim",user:"Vansh",id:0,site:1}));
+    assert.equal(r.owner,"Vansh");
+    assert(!r.carrying);
+  }
+});
 test("Donation creates distinct pickup bundles and prevents duplicate receipts",()=>{
 const s=seed(), d={action:"donate",id:1,site:0,user:"Donor",alias:"KC",need:10,receipt:"12345678-1234-1234-1234-123456789012"}
 for (const invalid of [{alias:"<script>"},{need:3},{user:"Desk"},{user:"Karan"}])assert(!change(s,{...d,...invalid}))

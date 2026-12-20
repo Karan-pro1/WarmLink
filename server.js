@@ -20,7 +20,13 @@ function seed() {
     ].map((name) => ({ name, owner: null, site: null, done: false })),
   };
 }
-function change(s, { id, user, action, site, need, alias, receipt }) {
+function clearAssignment(run) {
+  run.owner = null;
+  run.site = null;
+  run.carrying = false;
+  for (const key of ["claimedAt","pickedUpAt","redirectedAt","issue"]) delete run[key];
+}
+function change(s, { id, user, action, site, need, alias, receipt, reason }) {
   const r = s.runs[id],
     t = s.sites[site];
   if (
@@ -29,12 +35,14 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     !r ||
     !t ||
     !["Karan", "Vansh", "Dhruv", "Satyam", "Desk", "Donor"].includes(user) ||
-    !["pickup","redirect","return","confirm","donate","update", "claim", "deliver", "release"].includes(action)
+    !["report","resolve","pickup","redirect","return","confirm","donate","update", "claim", "deliver", "release"].includes(action)
   )
     return false;
   const reserved =
     s.runs.filter((x) => x.site === site && !x.done && x !== r).length * 5;
   const context = {
+    assigned: !!r.owner && (r.site === site || (r.site === null && r.carrying && site === 0)),
+    reported: !!r.issue && !r.issue.resolvedAt,
     carrying: !!r.carrying,
     stranded: !!r.carrying && r.site === null && r.owner === user,
     open: !r.owner && !["Desk","Donor"].includes(user),
@@ -52,6 +60,12 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     policies,
   });
   if (result.response?.decision !== "allow") return false;
+  const now = new Date().toISOString();
+  if (action === "report") {
+    if (!["collection","delay","destination","handoff"].includes(reason)) return false;
+    r.issue = {reason,reportedAt:now};
+  }
+  if (action === "resolve") r.issue.resolvedAt = now;
   if (action === "donate") {
     if (id < 0 || id >= 6 || !Number.isInteger(need) || need<5 || need>50 || need%5 ||
         typeof alias!=="string" || !/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,29}$/.test(alias) ||
@@ -69,25 +83,23 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     let slots = need / 5 - locked;
     for (const x of [...s.runs].sort((a,b)=>Number(!!b.carrying)-Number(!!a.carrying)))
       if (x.site === site && !x.done && !x.pending && slots-- <= 0) {
-        if (!x.carrying) x.owner = null;
-        x.site = null;
+        if (x.carrying) x.site = null;
+        else clearAssignment(x);
       }
   }
   if (action === "claim") {
     r.owner = user;
     r.site = site;
+    r.claimedAt = now;
   }
-  if (action === "pickup") r.carrying=true;
-  if (action === "redirect") r.site=site;
-  if (action === "return") { r.carrying=false; r.owner=null; }
-  if (action === "release") {
-    r.owner = null;
-    r.site = null;
-  }
-  if (action === "deliver") { r.pending=true; r.carrying=false; }
+  if (action === "pickup") { r.carrying=true; r.pickedUpAt=now; }
+  if (action === "redirect") { r.site=site; r.redirectedAt=now; }
+  if (action === "return" || action === "release") clearAssignment(r);
+  if (action === "deliver") { r.pending=true; r.carrying=false; r.droppedAt=now; }
   if (action === "confirm") {
     r.pending=false;
-    r.confirmedAt=new Date().toISOString();
+    r.confirmedAt=now;
+    if (context.reported) r.issue.resolvedAt=now;
     r.done = true;
     t.need -= 5;
   }

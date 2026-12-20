@@ -22,10 +22,11 @@ page=replaceBlock(page,"</style><link",'<a class="skip"',`</style>
 <button id="login" style="background:#ffd3a1;color:#163c36">Sign in with Cognito</button>
 <button id="leave">Sign out</button></section>
 <div id="workspace" hidden>`);
-page=replaceBlock(page,'<div id="welcome"','<div id="shell">',
-  `<div id="welcome" hidden></div><header><a class="brand" href="#/dashboard">WarmLink</a>
-  <button id="quick" hidden></button><label>Signed in as <select disabled id="role"></select></label>
-  <button onclick="document.getElementById('leave').click()">Sign out</button></header>`);
+page=replaceBlock(page,'  <button id="switchRole"','</header>',
+  `  <button id="switchRole" hidden><span id="activeRole"></span></button>
+  <label>Signed in as <select disabled id="role"></select></label>
+  <button onclick="document.getElementById('leave').click()">Sign out</button>`);
+page=page.replace('<main id="welcome">','<main id="welcome" hidden>');
 page=page.replace("Local demo with","Shared AWS pilot with").replace("Demo profiles","Pilot profiles");
 code=replaceBlock(code,'      if(data==="replay")','      const next = await res.json();',
   `      const res=await window.boardRequest(data,state?.version);

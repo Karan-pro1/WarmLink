@@ -583,6 +583,59 @@ button{transition:background .2s}
     #switchRole {padding-inline:6px;font-size:.8125rem}
     #activeRole {max-width:9rem}
   }
+  /* A delivery slip pairs the assigned route with its four handoff times. */
+  .trip-link {display:inline-flex;align-items:center;min-height:44px;color:#13594c;
+    font-size:.95rem;font-weight:700;text-underline-offset:4px}
+  .trip-link:hover {color:#8c3c20}
+  #delivery .slip {display:grid;padding:0;gap:0;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
+    align-items:start;background:#fff;border-radius:18px;border:1px solid #d1dfd8;overflow:hidden}
+  .slip>div {padding:clamp(18px,2.5vw,32px);min-width:0}
+  .slip h2,.slip p {margin:0}
+  .slip p,#review p,#review label {line-height:1.5}
+  .slip .line {margin-bottom:18px}
+  .slip .phase {color:#174e43;background:#dbf2e7;padding:6px 12px;border-radius:8px;
+    font-size:.875rem;font-weight:750;margin:0}
+  .slip .places {margin:0;border-block:1px solid #dfe8e2;padding:16px 0}
+  .places dt {color:#466860;font-size:.9rem;font-weight:600}
+  .places dd {font-size:1.2rem;font-weight:750;margin:0}
+  .places dd+dt {margin-top:14px}
+  .slip .distance {font-size:.9375rem;color:#47675f;margin:14px 0}
+  .slip .actions {display:grid;gap:10px;margin-top:18px}
+  .slip button,#review button {font-size:1rem;min-height:48px}
+  .slip .progress-panel {background:#f0f7f3;align-self:stretch;border-left:1px dashed #98b4a9}
+  .timeline {list-style:none;margin:20px 0;padding:0}
+  .timeline li {position:relative;padding:4px 0 20px 46px}
+  .timeline li:last-child {padding-bottom:0}
+  .timeline .marker {position:absolute;left:0;top:0;display:grid;margin:0;
+    place-items:center;width:29px;height:29px;border:2px solid #718980;border-radius:50%;
+    color:#34564f;background:white;font-weight:700}
+  .timeline li:not(:last-child):after {content:"";position:absolute;left:15px;top:33px;
+    height:calc(100% - 33px);border-left:2px solid #a8c1b7}
+  .timeline .past .marker {background:#146354;color:white;border-color:#146354}
+  .timeline .past:after {border-color:#146354}
+  .timeline [aria-current] .marker {border-color:#984519;background:#ffdbaf;color:#6a320e}
+  .timeline span,.slip small {font-size:.9rem;color:#42655b}
+  .issue {background:#fff0db;color:#71350e;border-radius:10px;padding:14px;margin:14px 0;line-height:1.5}
+  .issue span {color:inherit}
+  #review {width:min(92vw,29rem);border:none;border-radius:18px;padding:24px;color:#153933}
+  #review::backdrop {background:#052b27a8}
+  #review h2 {margin:0}
+  #review select {display:block;width:100%;font-size:1rem;margin:6px 0 16px}
+  #review .line {justify-content:flex-end}
+  #review label {display:block;font-size:1rem}
+  #inbox:has(#reports:not(:empty)) h2 {display:block}
+  #inbox h2:has(+#reports:empty) {display:none}
+  #reports:not(:empty) {margin-bottom:24px}
+  #reports article {background:#fff0db}
+  #runs .bundle-actions {flex-wrap:wrap;align-items:center}
+  #runs .trip-link {margin-right:8px}
+  @media(max-width:960px) {
+    #delivery .slip {grid-template-columns:1fr}
+    .slip .progress-panel {border-left:none;border-top:1px dashed #98b4a9}
+    #review .line button,#reports button {flex:1 1 100%}
+    #runs .bundle-actions {display:flex;gap:8px}
+    #runs .bundle-actions button {flex:1 1 auto;width:auto}
+  }
 </style><link
   rel="stylesheet"
   href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -683,6 +736,20 @@ button{transition:background .2s}
 </section>
 <article id="connection" style="display:none" role="alert"></article>
 <div id="actionError" role="alert" tabindex="-1"></div>
+<dialog id="review" aria-labelledby="reviewTitle" aria-describedby="reviewText">
+  <form id="reviewForm">
+    <h2 id="reviewTitle"></h2>
+    <p id="reviewText"></p>
+    <label id="reasonLabel" hidden>What happened?
+      <select id="reason"></select>
+    </label>
+    <div class="line">
+      <button class="secondary" type="button" id="cancelReview" autofocus>Cancel</button>
+      <button id="acceptReview"></button>
+    </div>
+  </form>
+</dialog>
+<div id="delivery" data-view="delivery" hidden></div>
 <div id="next" class="line" data-view="dashboard">
   <div><b id="taskTitle"></b><span id="taskDetail"></span></div>
   <a class="action" id="taskLink"></a>
@@ -692,7 +759,11 @@ button{transition:background .2s}
 <button onclick="showReplay()">Run dispatch test</button>
 <div id="proof" role="status" style="flex-basis:100%;line-height:1.6" hidden></div></article>
 <div id="reroutes" role="status"></div>
-<div hidden id="inbox" data-view="handoffs"><h2>Confirm handoffs</h2><span>Check the bundle number and destination before confirming. Pending blankets stay reserved.</span><div id="handoffs"></div></div>
+<div hidden id="inbox" data-view="handoffs">
+  <h2>Open reports</h2><div id="reports"></div>
+  <h2>Confirm handoffs</h2><span>Check the bundle number and destination before confirming. Pending blankets stay reserved.</span>
+  <div id="handoffs"></div>
+</div>
 <div hidden id="giving" data-view="donate receipts">
 <div data-view="donate">
 <h2>Register a drop-off</h2>
@@ -713,6 +784,7 @@ button{transition:background .2s}
 <span id="aliasHint">Use a sample alias starting with an English letter or digit. All entries are visible to the team.</span></div><div id="ledger"></div></div>
 <div id="priority" class="line" data-view="dashboard pickups shelters"></div>
 <div id="atlas" hidden data-view="map">
+  <div id="routeInfo" hidden></div>
   <div class="line">
     <h2>Bhopal relief map</h2>
     <div class="map-buttons">
@@ -807,7 +879,7 @@ const engine=import('./cedar_wasm.js').then(async lib=>{await lib.default();retu
     try {
 
       const [cedar]=await engine
-      const policies={staticPolicies:"permit(principal, action == Action::\"claim\", resource)\r\nwhen { context.open && context.needed };\r\npermit(principal, action == Action::\"deliver\", resource)\r\nwhen { context.mine && context.carrying && context.needed && !context.done && !context.pending };\r\npermit(principal, action == Action::\"release\", resource)\r\nwhen { context.mine && !context.carrying && !context.done && !context.pending };\r\npermit(principal == User::\"Desk\", action == Action::\"update\", resource);\r\npermit(principal == User::\"Donor\", action == Action::\"donate\", resource);\r\npermit(principal == User::\"Desk\", action == Action::\"confirm\", resource)\r\nwhen { context.pending && context.sameSite && context.needed && !context.done };\r\n\r\npermit(principal, action == Action::\"pickup\", resource)\r\nwhen { context.mine && !context.carrying && !context.pending && !context.done && context.needed };\r\npermit(principal, action == Action::\"redirect\", resource)\r\nwhen { context.stranded && context.needed };\r\npermit(principal, action == Action::\"return\", resource)\r\nwhen { context.stranded };\r\n"}
+      const policies={staticPolicies:"permit(principal, action == Action::\"claim\", resource)\r\nwhen { context.open && context.needed };\r\npermit(principal, action == Action::\"deliver\", resource)\r\nwhen { context.mine && context.carrying && context.needed && !context.done && !context.pending };\r\npermit(principal, action == Action::\"release\", resource)\r\nwhen { context.mine && !context.carrying && !context.done && !context.pending };\r\npermit(principal == User::\"Desk\", action == Action::\"update\", resource);\r\npermit(principal == User::\"Donor\", action == Action::\"donate\", resource);\r\npermit(principal == User::\"Desk\", action == Action::\"confirm\", resource)\r\nwhen { context.pending && context.sameSite && context.needed && !context.done };\r\n\r\npermit(principal, action == Action::\"pickup\", resource)\r\nwhen { context.mine && !context.carrying && !context.pending && !context.done && context.needed };\r\npermit(principal, action == Action::\"redirect\", resource)\r\nwhen { context.stranded && context.needed };\r\npermit(principal, action == Action::\"return\", resource)\r\nwhen { context.stranded };\r\npermit(principal, action == Action::\"report\", resource)\r\nwhen { context.assigned && (context.mine || context.stranded) && !context.done && !context.reported };\r\npermit(principal == User::\"Desk\", action == Action::\"resolve\", resource)\r\nwhen { context.assigned && context.reported && !context.done };\r\n"}
       function seed() {
   return {
     sites: [
@@ -825,7 +897,13 @@ const engine=import('./cedar_wasm.js').then(async lib=>{await lib.default();retu
     ].map((name) => ({ name, owner: null, site: null, done: false })),
   };
 }
-function change(s, { id, user, action, site, need, alias, receipt }) {
+function clearAssignment(run) {
+  run.owner = null;
+  run.site = null;
+  run.carrying = false;
+  for (const key of ["claimedAt","pickedUpAt","redirectedAt","issue"]) delete run[key];
+}
+function change(s, { id, user, action, site, need, alias, receipt, reason }) {
   const r = s.runs[id],
     t = s.sites[site];
   if (
@@ -834,12 +912,14 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     !r ||
     !t ||
     !["Karan", "Vansh", "Dhruv", "Satyam", "Desk", "Donor"].includes(user) ||
-    !["pickup","redirect","return","confirm","donate","update", "claim", "deliver", "release"].includes(action)
+    !["report","resolve","pickup","redirect","return","confirm","donate","update", "claim", "deliver", "release"].includes(action)
   )
     return false;
   const reserved =
     s.runs.filter((x) => x.site === site && !x.done && x !== r).length * 5;
   const context = {
+    assigned: !!r.owner && (r.site === site || (r.site === null && r.carrying && site === 0)),
+    reported: !!r.issue && !r.issue.resolvedAt,
     carrying: !!r.carrying,
     stranded: !!r.carrying && r.site === null && r.owner === user,
     open: !r.owner && !["Desk","Donor"].includes(user),
@@ -857,6 +937,12 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     policies,
   });
   if (result.response?.decision !== "allow") return false;
+  const now = new Date().toISOString();
+  if (action === "report") {
+    if (!["collection","delay","destination","handoff"].includes(reason)) return false;
+    r.issue = {reason,reportedAt:now};
+  }
+  if (action === "resolve") r.issue.resolvedAt = now;
   if (action === "donate") {
     if (id < 0 || id >= 6 || !Number.isInteger(need) || need<5 || need>50 || need%5 ||
         typeof alias!=="string" || !/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,29}$/.test(alias) ||
@@ -874,25 +960,23 @@ function change(s, { id, user, action, site, need, alias, receipt }) {
     let slots = need / 5 - locked;
     for (const x of [...s.runs].sort((a,b)=>Number(!!b.carrying)-Number(!!a.carrying)))
       if (x.site === site && !x.done && !x.pending && slots-- <= 0) {
-        if (!x.carrying) x.owner = null;
-        x.site = null;
+        if (x.carrying) x.site = null;
+        else clearAssignment(x);
       }
   }
   if (action === "claim") {
     r.owner = user;
     r.site = site;
+    r.claimedAt = now;
   }
-  if (action === "pickup") r.carrying=true;
-  if (action === "redirect") r.site=site;
-  if (action === "return") { r.carrying=false; r.owner=null; }
-  if (action === "release") {
-    r.owner = null;
-    r.site = null;
-  }
-  if (action === "deliver") { r.pending=true; r.carrying=false; }
+  if (action === "pickup") { r.carrying=true; r.pickedUpAt=now; }
+  if (action === "redirect") { r.site=site; r.redirectedAt=now; }
+  if (action === "return" || action === "release") clearAssignment(r);
+  if (action === "deliver") { r.pending=true; r.carrying=false; r.droppedAt=now; }
   if (action === "confirm") {
     r.pending=false;
-    r.confirmedAt=new Date().toISOString();
+    r.confirmedAt=now;
+    if (context.reported) r.issue.resolvedAt=now;
     r.done = true;
     t.need -= 5;
   }
@@ -928,7 +1012,8 @@ function replay() {
       if (data) {
         actionError.textContent = "";
         if (res.ok) notify({
-                claim: "Pickup reserved. Open My pickups to manage it.",donate:"Donation recorded",
+                claim: "Pickup reserved",donate:"Donation recorded",
+                report:"Problem sent to the shelter desk",resolve:"Problem marked resolved",
                 pickup:"Bundle collected",redirect:"Destination updated",return:"Returned to collection point",
                 release: "Bundle released",
                 deliver: "Awaiting shelter confirmation",confirm:"Shelter confirmed five blankets",
@@ -938,6 +1023,8 @@ function replay() {
           actionError.textContent = {
             donate:"Donation not saved. Check your alias and quantity, then check recent receipts before trying again.",
             claim:"This pickup is no longer available for that shelter. Choose an available pickup.",
+            report:"Could not report the problem. Check your assignment and any open reports.",
+            resolve:"This report may have changed. Check the current delivery status.",
             pickup:"Could not collect this bundle. Check your reservation in My pickups.",
             redirect:"Could not redirect the bundle. Check the latest shelter requests.",
             return:"Could not record the return. Check the bundle’s current status in My pickups.",
@@ -953,6 +1040,7 @@ function replay() {
         render();
         if (data && !res.ok) actionError.focus();
       }
+      return res.ok;
     } catch (err) {
       statusBox.style.display="block";
       if (statusBox.dataset.failed && !received) return;
@@ -972,8 +1060,58 @@ function replay() {
       ? "<b>1 · Karan claims B1. Cedar denies Vansh’s second claim.</b><br>2 · Karan collects five blankets. Railway closes its request. B1 stays with Karan.<br>3 · Karan redirects B1 to Lake. One owner, five blankets still in transit."
       : "Unexpected policy result. Check the dispatch rules.";
   }
+  const issueLabels = {
+    collection:"Blankets unavailable at pickup",
+    delay:"Delivery delayed",
+    destination:"Cannot reach the shelter",
+    handoff:"Problem handing over the bundle"
+  };
+  const review = document.getElementById("review");
+  const reason = document.getElementById("reason");
+  for (const [key,label] of Object.entries(issueLabels)) reason.add(new Option(label,key));
+  cancelReview.onclick = () => review.close();
+  const pendingActions = new Set();
+  async function sendAction(command) {
+    const {id,user,action} = command;
+    const origin = location.hash;
+    const key = user+"/"+id;
+    if (pendingActions.has(key)) return;
+    pendingActions.add(key);
+    try {
+      const ok = await sync(command);
+      if (!ok || currentUser !== user || location.hash !== origin) return;
+      if (action === "claim") navigate("mine/B"+(id+1));
+      if (view === "delivery" && ["release","return"].includes(action)) {
+        const message = msg.textContent;
+        history.replaceState({user},"","#/mine");
+        showPage();
+        notify(message);
+      }
+    } finally { pendingActions.delete(key); }
+  }
   function act(action, id, site, need) {
-    sync({ action, id, site, user: currentUser, need });
+    const command = {action,id,site,user:currentUser,need};
+    const run = state.runs[id];
+    const bundle = "B"+(id+1);
+    const destination = state.sites[site]?.name;
+    const checks = {
+      release:["Release "+bundle+"?", "Another volunteer will be able to claim these five blankets at "+run.name+". Only release them if you haven’t collected them.", "Release pickup"],
+      deliver:["Mark "+bundle+" dropped off?", "Confirm that you handed all five blankets to "+destination+". They will remain reserved until the shelter confirms receipt.", "Confirm drop-off"],
+      confirm:["Accept bundle "+bundle+"?", "Verify that "+destination+" received five blankets from "+run.owner+". This will reduce its outstanding request by five.", "Confirm receipt"],
+      return:["Return "+bundle+" to stock?", "Confirm you physically returned all five blankets to "+run.name+".", "Confirm return"],
+      report:["Report a problem with "+bundle, "The shelter desk will see the report. You’ll keep this assignment.", "Send report"]
+    };
+    if (!checks[action]) return sendAction(command);
+    [reviewTitle.textContent,reviewText.textContent,acceptReview.textContent] = checks[action];
+    reasonLabel.hidden = action !== "report";
+    reason.value = run.pending ? "handoff" : run.carrying ? "delay" : "collection";
+    reviewForm.onsubmit = event => {
+      event.preventDefault();
+      review.close();
+      if (action === "report") command.reason = reason.value;
+      sendAction(command);
+    };
+    review.showModal();
   }
 
   const welcome = document.getElementById("welcome");
@@ -1021,7 +1159,7 @@ function replay() {
   function fitMap() {
     if (!cityMap || view !== "map" || plot.hidden) return;
     cityMap.invalidateSize({animate:false});
-    cityMap.fitBounds([...shelters,...points], {padding:[32,32],animate:false});
+    cityMap.fitBounds(routeBounds || [...shelters,...points], {padding:[36,36],animate:false});
   }
   // Refit when rotation or browser controls change the space available for the map.
   new ResizeObserver(fitMap).observe(document.getElementById("plot"));
@@ -1033,7 +1171,7 @@ function replay() {
   mapDialog.onclose = () => {
     mapKey.before(mapBody);
   };
-  let view, filter = "all";
+  let view, filter = "all", selectedId = null, routeBounds = null;
   function updateMenuLabels() {
     for (const link of menu.querySelectorAll("a")) {
       const [full,short] = pages[link.dataset.page];
@@ -1067,8 +1205,8 @@ function replay() {
       title:"Your first pickup",
       steps:[
         "Choose an available bundle and check the suggested shelter before claiming it.",
-        "Open My pickups and select Picked up once you have the blankets. If the destination closes, follow the redirect prompt.",
-        "Select Mark dropped off at the shelter. The shelter desk confirms receipt."
+        "Open the delivery and select Picked up once you have the blankets. Report any problems to the shelter desk.",
+        "Choose Mark dropped off after handing over the blankets. Review the destination and confirm the drop-off."
       ],
       action:"Find a pickup", path:"pickups/available"
     },
@@ -1082,7 +1220,9 @@ function replay() {
       action:"Manage requests", path:"shelters"
     }
   };
-  let currentUser = null;
+  // The pilot sets a disabled account selector from the authenticated API response.
+  const signedInUser = document.getElementById("role")?.value;
+  let currentUser = signedInUser || null;
   const groupFor = user => volunteerNames.includes(user) ? "Volunteer" : user;
   const displayName = user => user === "Desk" ? "Shelter desk" : user;
   const guide = document.getElementById("guide");
@@ -1130,6 +1270,7 @@ function replay() {
     }
   }
   welcome.addEventListener("click",event=>{
+    if (signedInUser) return;
     const choice = event.target.closest("button[data-user]");
     if (!choice) return;
     currentUser = choice.dataset.user;
@@ -1180,6 +1321,7 @@ function replay() {
     if (key) navigate(key === "all" ? "pickups" : "pickups/"+key);
   };
   function showPage(initial = false) {
+    if (review.open) review.close();
     if (mapDialog.open) mapDialog.close();
     if (guide.open) guide.close();
     if (!initial) {
@@ -1188,7 +1330,7 @@ function replay() {
       actionError.textContent = "";
     }
     const path = location.hash.slice(2);
-    const choosing = !currentUser || path === "welcome" || path === "volunteers";
+    const choosing = !signedInUser && (!currentUser || path === "welcome" || path === "volunteers");
     document.body.classList.toggle("choosing",choosing);
     welcome.hidden = !choosing;
     shell.hidden = choosing;
@@ -1199,11 +1341,13 @@ function replay() {
     activeRole.textContent = displayName(currentUser);
     const group = groupFor(currentUser);
     const items = menus[group];
+    const trip = group === "Volunteer" && /^(mine|map)\/B([1-9]\d{0,8})$/.exec(path);
+    selectedId = trip ? Number(trip[2])-1 : null;
     const filtered = /^pickups\/(available|delivered)$/.exec(path);
     const requested = filtered ? "pickups" : path;
-    view = items.includes(requested) ? requested : "dashboard";
+    view = trip ? (trip[1] === "mine" ? "delivery" : "map") : items.includes(requested) ? requested : "dashboard";
     if (view === "pickups") filter = filtered?.[1] || "all";
-    const current = view === "pickups" ? path : view;
+    const current = trip || view === "pickups" ? path : view;
     history.replaceState({user:currentUser}, "", "#/"+current);
     if (menu.dataset.group !== group) {
       menu.dataset.group = group;
@@ -1214,7 +1358,7 @@ function replay() {
       updateMenuLabels();
     }
     for (const link of menu.querySelectorAll("a")) {
-      if (link.dataset.page === view) link.setAttribute("aria-current","page");
+      if (link.dataset.page === (view === "delivery" ? "mine" : view)) link.setAttribute("aria-current","page");
       else link.removeAttribute("aria-current");
       if (link.dataset.page === "pickups") link.hash = "/pickups" + (filter === "all" ? "" : "/"+filter);
     }
@@ -1226,7 +1370,7 @@ function replay() {
       drafts.clear();
       lastCards = undefined;
     }
-    pageTitle.textContent = view === "dashboard"
+    pageTitle.textContent = trip ? (view === "delivery" ? "Delivery" : "Route")+" · B"+trip[2] : view === "dashboard"
       ? {Volunteer:"Blanket dispatch",Donor:"Donation desk",Desk:"Shelter coordination"}[group]
       : pages[view][0];
     document.title = pageTitle.textContent + " · WarmLink";
@@ -1237,7 +1381,7 @@ function replay() {
     }
   }
   function restorePage(initial) {
-    if (history.state && Object.hasOwn(history.state,"user")) {
+    if (!signedInUser && history.state && Object.hasOwn(history.state,"user")) {
       currentUser = demoUsers.includes(history.state.user) ? history.state.user : null;
     }
     showPage(initial);
@@ -1311,7 +1455,25 @@ function replay() {
     document.getElementById("summary").textContent=delivered+" of "+total+" requested blankets delivered · "+entries.size+" new drop-offs · "+(list.length-6)*5+" blankets added";
     chart.innerHTML=needs.map(x=>`<div><b>${x.name}</b><div class="track"><i style="width:${100*x.sent/(x.sent+x.need||1)}%"></i><u style="width:${100*x.held/(x.sent+x.need||1)}%"></u></div><span>${x.sent} delivered · ${x.held} reserved · ${x.need-x.held} open</span></div>`).join("");
     const best = needs.find((x) => x.need > x.held);
-    if (view === "map") try {draw(needs,best,list)} catch(error){
+    const selected = list[selectedId];
+    const owned = selected?.owner === user ? selected : null;
+    if (view === "delivery") renderDelivery(owned,selectedId);
+    if (view === "map") {
+      const focused = owned && owned.site !== null;
+      routeInfo.hidden = selectedId === null;
+      routeInfo.innerHTML = selectedId === null ? "" :
+        `<a class="trip-link" href="#/mine/B${selectedId+1}">Back to delivery B${selectedId+1}</a>`;
+      if (selectedId !== null && !focused) {
+        routeInfo.insertAdjacentHTML("beforeend","<p>This bundle no longer has an assigned route.</p>");
+        plot.hidden = detail.hidden = suggestion.hidden = expandMap.hidden = mapKey.hidden = locations.hidden = listToggle.hidden = true;
+      } else {
+        listToggle.hidden = suggestion.hidden = false;
+        const listView = listToggle.getAttribute("aria-expanded") === "true";
+        plot.hidden = detail.hidden = expandMap.hidden = mapKey.hidden = listView;
+        locations.hidden = !listView;
+      }
+    }
+    if (view === "map" && !suggestion.hidden) try {draw(needs,best,list)} catch(error){
       console.warn(error);
       try {cityMap?.remove()}catch{}
       cityMap=null;
@@ -1321,9 +1483,9 @@ function replay() {
     const stock = list.filter((r) => !r.owner).length * 5;
     const diverted=list.filter(r=>r.carrying && r.site===null);
     const shortfall = Math.max(0, gap - stock - diverted.length*5);
-    updateBundles(reroutes,list.map((r,i)=>r.carrying && r.site===null ?
+    updateBundles(reroutes,list.map((r,i)=>r.carrying && r.site===null && (view !== "delivery" || i === selectedId) ?
       `<article id="reroute-${i}" tabindex="-1" style="background:#fff0db"><div><b>B${i+1} · Destination closed</b><span>${r.owner} still has five blankets from ${r.name}. ${best?"Choose the next shelter.":"Return them to the collection point."}</span></div>
-      ${user===r.owner?`<div class="bundle-actions">${best?`<button id="redirect-${i}" aria-label="Redirect to ${best.name} · B${i+1}" onclick="act('redirect',${i},${best.i})">Redirect to ${best.name}</button>`:""} <button class="secondary" id="return-${i}" aria-label="Confirm physical return of B${i+1} to ${r.name}" onclick="if(confirm('Already returned to ${r.name}?'))act('return',${i},0)">Confirm physical return</button></div>`:""}</article>`:"").join(""));
+      ${user===r.owner?`<div class="bundle-actions">${best?`<button id="redirect-${i}" aria-label="Redirect to ${best.name} · B${i+1}" onclick="act('redirect',${i},${best.i})">Redirect to ${best.name}</button>`:""} <button class="secondary" id="return-${i}" aria-label="Confirm physical return of B${i+1} to ${r.name}" onclick="act('return',${i},0)">Confirm physical return</button></div>`:""}</article>`:"").join(""));
 
     priority.innerHTML = `<div><b>${!gap ? "All requests covered" : diverted.length ? "Redirect carried bundles first" : !stock ? "No unclaimed bundles" : "Next pickup → " + best.name}</b><span>${!gap ? "No more pickups needed right now." : diverted.length ? "See the destination change above." : !stock ? "All remaining stock is assigned or delivered." : best.temp + "°C · Coldest shelter with open demand · " + (best.need - best.held) + " blankets unassigned"}</span></div><b>${shortfall ? shortfall + " more blankets to source" : "Enough stock for current requests"}</b>`;
     const groups = {
@@ -1334,6 +1496,12 @@ function replay() {
     };
     const active = list.filter(groups.mine);
     const waiting = list.filter(r => r.pending).length;
+    const openIssues = list.filter(hasIssue);
+    if (view === "handoffs") updateBundles(reports,list.map((r,i)=>hasIssue(r)?
+      `<article tabindex="-1" id="problem-${i}"><div><b>B${i+1} · ${issueLabels[r.issue.reason]}</b>
+      <span>${r.owner} · ${r.name} → ${state.sites[r.site]?.name || "Needs redirect"}</span>
+      <span>Reported ${stamp(r.issue.reportedAt)} IST</span></div>
+      <button id="resolve-${i}" aria-label="Mark resolved · B${i+1}" onclick="act('resolve',${i},${r.site??0})">Mark resolved</button></article>`:"").join(""));
     function task(title, detail, label, target) {
       taskTitle.textContent = title;
       taskDetail.textContent = detail;
@@ -1341,6 +1509,7 @@ function replay() {
       taskLink.href = "#/"+target;
     }
     if (donor) task("Have blankets to give?", "Record blankets already at a collection point.", "Record donation →", "donate");
+    else if (desk && openIssues.length) task("Delivery problems", openIssues.length+" to review · "+waiting+" deliveries awaiting confirmation", "Review reports →", "handoffs");
     else if (desk && waiting) task("Deliveries awaiting confirmation", waiting*5+" blankets · "+waiting+(waiting===1?" delivery":" deliveries"), "Review deliveries →", "handoffs");
     else if (desk) task("No deliveries waiting", "Keep the number of blankets each shelter needs up to date.", "Manage requests →", "shelters");
     else if (active.length) {
@@ -1348,7 +1517,8 @@ function replay() {
       const route = next ? next.name+" → "+(state.sites[next.site]?.name || "Needs redirect") : "Awaiting shelter confirmation";
       const pendingBlankets = active.filter(r=>r.pending).length*5;
       const detail = active.length*5+" blankets reserved" + (pendingBlankets && next ? " · "+pendingBlankets+" awaiting confirmation" : "");
-      task(route, detail, "View my pickups →", "mine");
+      if (active.length === 1) task(route, detail, "View delivery →", "mine/B"+(list.indexOf(active[0])+1));
+      else task(route, detail, "View my pickups →", "mine");
     }
     else if (best && stock) task("Ready for a pickup?", "Choose a collection point for a bundle of five blankets.", "Find a pickup →", "pickups/available");
     else task("No pickups needed right now", "Check current requests at each shelter.", "View shelters →", "shelters");
@@ -1392,7 +1562,67 @@ function replay() {
             ? ""
             : bundleCard(r,i,user,best),
         )
-        .join("") || "<article>No pickups in this view.</article>");
+        .join("") || (view === "mine" ? '<article>No active pickups. <a class="trip-link" href="#/pickups/available">Find a pickup</a></article>' : "<article>No pickups in this view.</article>"));
+  }
+  const clockIST = new Intl.DateTimeFormat("en-IN",{
+    day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Asia/Kolkata"
+  });
+  const stamp = iso => iso ? clockIST.format(new Date(iso)) : "Time unavailable";
+  const hasIssue = run => !!run.issue && !run.issue.resolvedAt;
+  function renderDelivery(run,id) {
+    const back = '<a class="trip-link" href="#/mine">‹ My pickups</a>';
+    if (!run) {
+      updateBundles(delivery,back+"<article>This bundle is no longer assigned to you.</article>");
+      return;
+    }
+    const phase = run.done ? 4 : run.pending ? 3 : run.carrying ? 2 : 1;
+    const target = state.sites[run.site];
+    const status = !target ? "Needs redirect" : ["","Reserved","In transit","Awaiting confirmation","Delivered"][phase];
+    const steps = [
+      ["Reserved",run.claimedAt],["Picked up",run.pickedUpAt],
+      ["Dropped off",run.droppedAt],["Shelter confirmed",run.confirmedAt]
+    ];
+    const times = steps.map(([label,time],index)=>{
+      const complete = index < phase;
+      const current = index === phase && !!target;
+      const when = complete ? stamp(time) : current ? "Next step" : "Pending";
+      return `<li class="${complete?"past":""}" ${current?'aria-current="step"':""}>
+        <span class="marker" aria-hidden="true">${complete?"✓":index+1}</span>
+        <b>${label}</b><span>${when}</span></li>`;
+    }).join("");
+    const instruction = !target ? "Keep the bundle with you until you redirect or return it below."
+      : phase===1 ? "Collect five blankets at "+run.name+" before marking them picked up."
+      : phase===2 ? "Hand the bundle to staff at "+target.name+" before recording the drop-off."
+      : phase===3 ? "The shelter desk must confirm receipt. No further action is needed from you."
+      : target.name+" confirmed all five blankets.";
+    const action = (key,label,secondary=false)=>`<button id="trip-${key}-${id}" class="${secondary?"secondary":""}"
+      onclick="act('${key}',${id},${run.site??0})">${label}</button>`;
+    const distanceKm = target && km(points[run.point??id],shelters[run.site]).toFixed(1);
+    const issue = run.issue;
+    updateBundles(delivery,back+`<article id="trip-${id}" class="slip" tabindex="-1">
+      <div>
+        <div class="line"><h2>5 blankets</h2><span class="phase">${status}</span></div>
+        <dl class="places"><dt>Collection point</dt><dd>${run.name}</dd>
+          <dt>Destination</dt><dd>${target?.name || "Awaiting redirect"}</dd></dl>
+        ${target?`<div class="line distance">${distanceKm} km straight line
+          <a class="trip-link" href="#/map/B${id+1}">View route</a></div>`:""}
+        <p>${instruction}</p>
+        <div class="actions">
+          ${phase===1 ? action("pickup","Picked up")+action("release","Release reservation",true)
+            : phase===2 && target ? action("deliver","Mark dropped off") : ""}
+          ${phase===4 ? '<a class="trip-link" href="#/pickups/delivered">See delivered bundles</a>' : ""}
+        </div>
+      </div>
+      <div class="progress-panel">
+        <h2>Delivery progress</h2>
+        <ol class="timeline">${times}</ol>
+        <small>${run.owner} · All times in IST${run.receipt?" · #"+run.receipt.slice(0,8):""}</small>
+        ${run.redirectedAt?`<span>Last redirected ${stamp(run.redirectedAt)}</span>`:""}
+        ${issue?`<div class="issue"><b>${issueLabels[issue.reason]}</b>
+          <span>${issue.resolvedAt?"Resolved "+stamp(issue.resolvedAt):"Reported to shelter desk "+stamp(issue.reportedAt)}</span></div>`:""}
+        ${!run.done && !hasIssue(run) ? '<div class="actions">'+action("report","Report a problem",true)+'</div>' : ""}
+      </div>
+    </article>`);
   }
   function bundleCard(run,id,user,best) {
     const destination = run.owner ? state.sites[run.site] : best;
@@ -1413,7 +1643,8 @@ function replay() {
     else controls = best ? button("claim","Claim pickup",best.i) : "Available";
     return `<article id="bundle-${id}" tabindex="-1"><div><b>${name}</b>
       ${run.receipt?"· #"+run.receipt.slice(0,8):""}
-      <span>5 blankets → ${destination?.name || (run.carrying ? "Needs redirect" : "No open requests")}</span></div>${controls}</article>`;
+      <span>5 blankets → ${destination?.name || (run.carrying ? "Needs redirect" : "No open requests")}</span>
+      ${run.owner===user?`<a class="trip-link" href="#/mine/B${id+1}" aria-label="View ${run.done?"timeline":"delivery"} B${id+1}">${run.done?"View timeline":"View delivery"}</a>`:""}</div>${controls}</article>`;
   }
   const bundleMarkup = new WeakMap();
   function updateBundles(container,html) {
@@ -1468,7 +1699,14 @@ function replay() {
       .map((p, i) => ({ p, i, d: best ? km(p, shelters[best.i]) : 0 }))
       .filter((x) => available[x.i]>0)
       .sort((a, b) => a.d - b.d);
-    const near = best && order[0];
+    const trip = list[selectedId];
+    let near = best && order[0];
+    if (trip) {
+      const i = trip.point ?? selectedId;
+      best = needs.find(x=>x.i===trip.site);
+      near = {p:points[i],i,d:km(points[i],shelters[trip.site])};
+    }
+    routeBounds = trip ? [near.p,shelters[trip.site]] : null;
     suggestion.textContent = near
       ? list[near.i].name +
         " → " +
@@ -1477,8 +1715,9 @@ function replay() {
         near.d.toFixed(1) +
         " km straight line"
       : "No pickup to suggest";
+    const destinations = trip ? [best] : needs;
     const pins = [
-      ...needs.map((x) => ({
+      ...destinations.map((x) => ({
         p: shelters[x.i],
         symbol:"S",
         label:
@@ -1487,17 +1726,19 @@ function replay() {
       })),
       ...points.map((p, i) => ({
         p,
-        symbol:available[i] ? "+" : "−",
-        label:
+        symbol:trip ? "P" : available[i] ? "+" : "−",
+        label:trip ? trip.name+" · Pickup point for B"+(selectedId+1) :
           list[i].name +
           " · " +
           (available[i]*5)+" blankets available",
-        color: !available[i] ? "#435563" : "#087662",
-      })),
+        color: !trip && !available[i] ? "#435563" : "#087662",
+      })).filter((pin,i)=>!trip || i===near.i),
     ];
     const items = rows => rows.map(pin=>`<li>${pin.label}</li>`).join("");
-    locations.innerHTML = `<h3>Shelters</h3><ul>${items(pins.slice(0,needs.length))}</ul>
-      <h3>Collection points</h3><ul>${items(pins.slice(needs.length))}</ul>`;
+    locations.innerHTML = `<h3>Shelters</h3><ul>${items(pins.slice(0,destinations.length))}</ul>
+      <h3>Collection points</h3><ul>${items(pins.slice(destinations.length))}</ul>`;
+    mapKey.querySelector("p").textContent = trip ? "P = Pickup point · S = Assigned shelter. Illustrative locations only."
+      : "S = Shelter · + = Blankets available · − = No available blankets. Locations are illustrative.";
     if (!locations.hidden) return;
     if (fallback || !window.L) {
       plot.classList.toggle("location-list",compact.matches);
@@ -1532,6 +1773,11 @@ function replay() {
       group = L.layerGroup().addTo(cityMap);
       detail.textContent =
         "Select a marker for details. Dashed line shows direct distance.";
+    }
+    const boundsKey = JSON.stringify(routeBounds);
+    if (plot.dataset.bounds !== boundsKey) {
+      plot.dataset.bounds = boundsKey;
+      fitMap();
     }
     const focusedPin = plot.contains(document.activeElement) ? document.activeElement.id : "";
     group.clearLayers();

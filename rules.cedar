@@ -15,3 +15,7 @@ permit(principal, action == Action::"redirect", resource)
 when { context.stranded && context.needed };
 permit(principal, action == Action::"return", resource)
 when { context.stranded };
+permit(principal, action == Action::"report", resource)
+when { context.assigned && (context.mine || context.stranded) && !context.done && !context.reported };
+permit(principal == User::"Desk", action == Action::"resolve", resource)
+when { context.assigned && context.reported && !context.done };

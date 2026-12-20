@@ -18,9 +18,17 @@ Use the sidebar on desktop or the bottom bar on mobile. Select the WarmLink logo
 
 1. Choose **Donor** and open **Donate blankets**. Record 10 blankets at MP Nagar. The shortage falls from 15 to five. Save the receipt ID.
 2. Choose **Volunteer → Karan**. Under **Pickups**, claim one new bundle bearing that ID. Switch to **Volunteer → Vansh** and open **Pickups → All** to see the reservation.
-3. Return to **Karan**, open **My pickups** (**Mine** on mobile) and select **Picked up**, then **Mark dropped off**. The five blankets remain reserved.
+3. Return to **Karan**, open **My pickups** (**Mine** on mobile) and select **View delivery**. Choose **Picked up**, then **Mark dropped off** and **Confirm drop-off**. The five blankets remain reserved.
 4. Choose **Shelter desk** and open **Confirm deliveries** to confirm the bundle. Switch to **Donor → Donation receipts** to see five of ten delivered.
 5. Under **Shelter desk → Shelter requests**, set the highlighted shelter’s outstanding request to zero. Check the next destination. A request cannot drop below the quantity awaiting confirmation.
+
+## Follow a delivery
+
+Claiming a pickup opens the bundle’s delivery page. **View route** shows the collection point, shelter and straight-line distance. The locations are fictional. The map does not provide road directions.
+
+The timeline records reservation, pickup, drop-off and shelter confirmation in Indian Standard Time. Older assignments may have missing times. Volunteers can revisit their completed deliveries under **Pickups → Delivered → View timeline**.
+
+Use **Report a problem** on an active delivery to flag a delay or a problem at either location. The shelter desk can open **Review reports** and choose **Mark resolved** without changing the assignment or demand. Confirming receipt also closes an open report. Releasing a reservation or returning a bundle clears its assignment history and report.
 
 ## Test a mid-route closure
 
