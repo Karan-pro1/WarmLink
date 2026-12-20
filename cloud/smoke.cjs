@@ -53,6 +53,11 @@ async function session(browser,user,width){
   const browser=await chromium.launch(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{});
   try{
     const k=await session(browser,"Karan",390);
+    await k.p.click("#languageToggle");
+    assert.equal(await k.p.textContent("#pageTitle"),"कंबल वितरण");
+    await k.p.click("#themeToggle");
+    await k.p.click("#languageToggle");
+    assert.equal(await k.p.textContent("#pageTitle"),"Blanket dispatch");
     await k.click("Run dispatch test");
     await k.p.waitForSelector('#proof:has-text("Cedar denies")');
     await k.nav("pickups");await k.click("Claim pickup");

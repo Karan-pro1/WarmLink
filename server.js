@@ -68,7 +68,7 @@ function change(s, { id, user, action, site, need, alias, receipt, reason }) {
   if (action === "resolve") r.issue.resolvedAt = now;
   if (action === "donate") {
     if (id < 0 || id >= 6 || !Number.isInteger(need) || need<5 || need>50 || need%5 ||
-        typeof alias!=="string" || !/^[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,29}$/.test(alias) ||
+        typeof alias!=="string" || !/^[A-Za-z0-9अ-हक़-ॡ०-९][A-Za-z0-9\u0900-\u0963०-९ ._-]{0,29}$/.test(alias) ||
         typeof receipt!=="string" || !/^[a-f0-9-]{36}$/.test(receipt) ||
         s.runs.some(x=>x.receipt===receipt)) return false;
     for(let i=0;i<need;i+=5)

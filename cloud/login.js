@@ -1,3 +1,12 @@
+let loginError;
+function updateGate() {
+  if (!document.getElementById("gate").hidden) {
+    document.title = t("Winter relief dispatch","शीतकालीन राहत वितरण") + " · WarmLink";
+  }
+  document.getElementById("hint").textContent = loginError ? t(...loginError) : "";
+}
+document.addEventListener("warmlink-language", updateGate);
+updateGate();
 (async function(){
   const config=await fetch("/config.json",{cache:"no-store"}).then(r=>r.json());
   const redirect=location.origin+"/";
@@ -47,7 +56,8 @@
     if(response.status===401 || response.status===403){
       document.getElementById("workspace").hidden=true;
       gate.hidden=false;
-      document.getElementById("hint").textContent="Session expired or account unassigned. Sign in again.";
+      loginError = ["Session expired or account unassigned. Sign in again.", "सत्र समाप्त हो गया या खाते को भूमिका नहीं मिली है। फिर से साइन इन करें।"];
+      updateGate();
       throw Error();
     }
     if(!response.ok && response.status!==409)throw Error();
@@ -58,8 +68,12 @@
   const script=document.createElement("script");
   script.src="/dashboard.js";
   script.onload=()=>{gate.hidden=true;document.getElementById("workspace").hidden=false};
-  script.onerror=()=>{document.getElementById("hint").textContent="Dashboard unavailable. Reload to retry."};
+  script.onerror=()=>{
+    loginError = ["Dashboard unavailable. Reload to retry.", "डैशबोर्ड उपलब्ध नहीं है। पेज फिर से लोड करें।"];
+    updateGate();
+  };
   document.head.append(script);
 })().catch(()=>{
-  document.getElementById("hint").textContent="Sign-in failed. Check your invitation and retry.";
+  loginError = ["Sign-in failed. Check your invitation and retry.", "साइन इन नहीं हो सका। आमंत्रण जाँचें और फिर कोशिश करें।"];
+  updateGate();
 });
