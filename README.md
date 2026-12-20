@@ -10,11 +10,11 @@ Built by **Syntax Heist** for Winter Hacks 2026 · Blanket Run
 
 ## Try it in two minutes
 
-Choose **Donor**, **Volunteer** or **Shelter desk** on the welcome screen. Volunteers then choose a demo name. Each name shows its active pickup count. These are simulated identities. Use sample aliases only.
+Select **Choose your role** on the welcome screen to find **Donor**, **Volunteer** and **Shelter desk**. The **Volunteer** shortcut in the header also opens the demo names and their active pickup counts. These are simulated identities. Use sample aliases only.
 
 Each role has a three-step guide on first use in a tab. Use its shortcut to start a task or choose **Skip to dashboard**. Reopen the guide with **How it works** (the question mark on phones). Use **Switch role** to change roles without clearing the board, or **Continue as** to return to your current task.
 
-Use the sidebar on desktop or the bottom bar on mobile. Select the WarmLink logo to return to the current dashboard. Browser Back and Forward revisit the demo role and page for each navigation step.
+Use the header on desktop or the bottom bar on mobile. Select the WarmLink logo to return to the current dashboard. Browser Back and Forward revisit the demo role and page for each navigation step.
 
 1. Choose **Donor** and open **Donate blankets**. Record 10 blankets at MP Nagar. The shortage falls from 15 to five. Save the receipt ID.
 2. Choose **Volunteer → Karan**. Under **Pickups**, claim one new bundle bearing that ID. Switch to **Volunteer → Vansh** and open **Pickups → All** to see the reservation.
@@ -84,5 +84,7 @@ Run `node build-demo.js` after changing the source. The generated docs folder is
 This is a prototype with fictional locations, demo roles and sample stock. Neither version authenticates identities. Browser-side checks demonstrate policy logic only. No cloud deployment, AWS account or cloud keys are required for local use. Production would need authenticated users, shelter membership checks, a transactional database and independent delivery evidence.
 
 ## Credits
+
+The local server, GitHub Pages demo and AWS build share the stylesheet, generated blanket photograph and fonts in `docs/assets`. Keep this folder when rebuilding. Anton and DM Sans are distributed with their SIL Open Font Licenses.
 
 [Cedar](https://github.com/cedar-policy/cedar) · [Open-Meteo](https://open-meteo.com/) · [Leaflet](https://leafletjs.com/) · [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)

@@ -273,10 +273,7 @@ button{transition:background .2s}
   .brand {color:inherit;text-decoration:none;align-items:center;margin-right:auto}
   header button {background:white;color:#17594d;border:1px solid #dbe4de}
   header button:hover {background:#e3eee9}
-  #shell {display:grid;grid-template-columns:215px minmax(0,1fr);gap:24px;align-items:start}
-  #menu {position:sticky;top:18px;display:grid;background:white;padding:12px;
-    border:1px solid #dfe6e1;border-radius:18px;max-height:calc(100dvh - 36px);overflow:auto}
-  #menu small {padding:12px 14px 16px;color:#54706b;letter-spacing:1.4px;text-transform:uppercase;font-size:0.75rem}
+  #menu small {display:none}
   #menu a,.action {display:flex;align-items:center;gap:12px;padding:14px;
     font-size:0.9375rem;font-weight:650;border-radius:11px;text-decoration:none;color:#31544c}
   #menu svg {width:21px;height:21px;flex:none}
@@ -507,31 +504,6 @@ button{transition:background .2s}
   #quick:hover {text-decoration:underline}
   #switchRole svg {width:18px;flex:none}
   #switchRole #activeRole {padding-right:9px;border-right:1px solid #9db6ad}
-  .choosing header, #welcome,.choosing footer {max-width:1110px;margin-inline:auto}
-  .choosing header {padding-block:clamp(16px,3.5vh,36px)}
-  #intro {display:flex;align-items:center;position:relative;isolation:isolate;
-    min-height:clamp(250px,26vw,310px);background:#103f39;color:white;overflow:hidden;border-radius:22px}
-  #introCopy {position:relative;padding:clamp(24px,4.2vw,54px);width:59%}
-  #introCopy h1 {font-size:clamp(2.4rem,4.35vw,3.7rem);line-height:1.04;letter-spacing:-.045em;
-    text-wrap:balance;margin:0 0 16px}
-  #introCopy h1:focus-visible {outline:2px solid white;box-shadow:none}
-  #introCopy p {color:#d6ece3;line-height:1.55;font-size:1.0625rem;max-width:39ch;margin:0}
-  #blankets {position:absolute;height:100%;width:53%;right:0;bottom:0;z-index:-1}
-  #welcome .chooser {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:20px 0}
-  #welcome .choice {background:white;color:#143f37;text-align:left;border-radius:16px;
-    padding:clamp(18px,2vw,28px);border:1px solid #cfddd6;display:grid;
-    grid-template-columns:1fr auto;align-content:start;align-items:center;gap:10px 14px}
-  #welcome .choice:hover,#welcome .choice:focus-visible {border-color:#176555;box-shadow:0 0 0 1px #176555;background:#f7fffb}
-  .choice .art {width:62px;height:62px;grid-column:1/-1;margin-bottom:6px}
-  .choice b {font-size:1.4rem;letter-spacing:-.035em}
-  .choice span {grid-column:1/-1;color:#49645d;font-size:1rem;line-height:1.5;font-weight:450;margin:0}
-  .choice::after {content:"";width:9px;height:9px;border-top:2px solid;border-right:2px solid;
-    transform:rotate(45deg);grid-column:2;grid-row:2;margin-right:5px;color:#176555}
-  #welcome #volunteers {grid-template-columns:repeat(4,minmax(0,1fr))}
-  #volunteers .choice::after {grid-row:1}
-  #roleNote {text-align:center;color:#48645d;font-size:.9375rem;line-height:1.6}
-  #returnChoice {background:none;color:#15594d;padding:8px 0;margin-top:10px;text-decoration:underline}
-  .choosing footer {text-align:center;border-top:1px solid #d8e3dc;margin-top:28px}
   #guide {width:min(92vw,31rem);max-height:90dvh;overflow:auto;padding:clamp(20px,4vw,32px);
     background:white;color:#153933;border:none;border-radius:20px}
   #guide::backdrop {background:#052b27a8}
@@ -541,43 +513,13 @@ button{transition:background .2s}
   #guide li {padding-left:6px;margin-bottom:14px}
   #guide li::marker {font-weight:750;color:#176555}
   #guide .line {justify-content:flex-end}
-  @media(max-width:850px) {
-    #welcome .chooser {gap:12px}
-    #welcome #volunteers {grid-template-columns:1fr 1fr}
-    #introCopy {width:62%;padding:26px}
-    #blankets {width:47%}
-    .choice b {font-size:1.2rem}
-  }
   @media(max-width:680px) {
-    #welcome #roles {grid-template-columns:1fr;margin:12px 0;gap:10px}
-    #welcome .choice {padding:15px;gap:3px 12px}
-    #welcome #roles .choice {grid-template-columns:auto 1fr auto}
-    #roles .choice .art {width:48px;height:48px;grid-area:1/1/3/2;margin:0}
-    #roles .choice span {grid-area:2/2}
-    #roles .choice::after {grid-area:1/3/3/4}
-    .choice span {font-size:.9375rem;line-height:1.4}
-    #intro {min-height:0;border-radius:16px}
-    #introCopy {width:100%;padding:22px 20px 26px}
-    #introCopy h1 {font-size:clamp(1.65rem,6.6vw,2.3rem);text-wrap:initial;margin-bottom:10px}
-    #introCopy p {font-size:.95rem;max-width:62%}
-    #blankets {width:45%;height:auto}
-    .choosing header {padding-block:10px}
-    #quick {padding:8px}
     #switchRole {font-size:.85rem;padding:8px;gap:6px}
     #switchRole svg {display:none}
     #switchRole #activeRole {padding-right:6px}
-    body:not(.choosing) #quick span {display:none}
-    body:not(.choosing) #quick {width:44px;justify-content:center}
-    #welcome #volunteers {gap:10px;margin:12px 0}
-    #roleNote {font-size:.875rem}
     #guide .line button {width:100%}
   }
   @media(max-width:410px) {
-    .choosing #quick {font-size:.8125rem;gap:4px;padding-inline:0}
-    #welcome .choice {padding:12px}
-    #roles .choice .art {width:40px;height:40px}
-    #introCopy {padding:18px 16px}
-    #introCopy p {font-size:.9rem}
     body:not(.choosing) .brand span {display:none}
     body:not(.choosing) .brand {min-width:32px}
     #switchRole {padding-inline:6px;font-size:.8125rem}
@@ -636,18 +578,28 @@ button{transition:background .2s}
     #runs .bundle-actions {display:flex;gap:8px}
     #runs .bundle-actions button {flex:1 1 auto;width:auto}
   }
-</style><link
+</style>
+<link rel="stylesheet" href="assets/warmlink.css">
+<link data-map
   rel="stylesheet"
   href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
 />
 <body class="choosing">
 <a class="skip" href="#introTitle" onclick="event.preventDefault();document.querySelector(this.hash).focus()">Skip to main content</a>
 <header>
-  <a class="brand" href="#/dashboard" aria-label="WarmLink dashboard"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#115244"/><path d="M8 15l6 13 6-11 6 11 6-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="9" r="3" fill="#ffb76b"/></svg><span>WarmLink</span></a>
+  <a class="brand" href="#/dashboard" aria-label="WarmLink dashboard">
+    <svg viewBox="0 0 40 36" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5.6" stroke-linejoin="round" stroke-linecap="round">
+      <path d="m4 9 8 21 8-17 8 17 8-21"/><circle cx="20" cy="4" r="3.5" fill="currentColor" stroke="none"/>
+    </svg><span>WarmLink</span>
+  </a>
+  <nav id="menu" aria-label="Main navigation"></nav>
+  <button class="landing-link" data-jump="roleTitle">Ways to help</button>
   <button id="quick" aria-haspopup="dialog" aria-label="How it works" title="How it works">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-1 1-2 1-2 3m0 3v.1"/></svg>
     <span>How it works</span>
   </button>
+  <button class="landing-link" data-jump="faqTitle">FAQs</button>
+  <button id="volunteerShortcut">Volunteer <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
   <button id="switchRole" title="Switch role">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h17l-4-4m5 12H4l4 4"/></svg>
     <span id="activeRole"></span>Switch role
@@ -656,70 +608,56 @@ button{transition:background .2s}
 <main id="welcome">
   <div id="intro">
     <div id="introCopy">
-      <h1 id="introTitle" tabindex="-1">How would you like to help?</h1>
-      <p id="introText">Get blankets to shelters in Bhopal. Choose a role to get started.</p>
+      <h1 id="introTitle" tabindex="-1">Keep Bhopal<br><em>warm.</em></h1>
+      <p>Help blankets reach the shelters that need them most.</p>
+      <button data-jump="roleTitle">Choose your role
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18m-8-8 8 8 8-8"/></svg>
+      </button>
+      <dl id="overview" aria-label="Demo relief board" hidden>
+        <div><dt>Shelters</dt><dd id="shelterCount"></dd></div>
+        <div><dt>Collection points</dt><dd id="pointCount"></dd></div>
+        <div><dt>Blankets requested</dt><dd id="requestCount"></dd></div>
+      </dl>
     </div>
-    <svg id="blankets" viewBox="0 0 560 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-      <!-- The lake, skyline and folded blankets -->
-      <defs>
-        <pattern id="weave" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 11 10 2l10 9 10-9 10 9m-40 9 10-9 10 9 10-9 10 9" stroke="#ffe4b3" fill="none" stroke-width="3"/></pattern>
-        <pattern id="stitch" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M3 3h6" stroke="#e4efd7" stroke-width="3" stroke-linecap="round"/></pattern>
-      </defs>
-      <circle cx="375" cy="121" r="88" fill="#ffc37e"/>
-      <path d="M35 204Q133 144 209 167T390 134Q460 99 560 120V300H35Z" fill="#34796c"/>
-      <path fill="#20594f" d="M270 182v-33h31v-9h22v-10h15v-17h10v15h19V90h-2l6-12 6 12h-2v36h8v-15q-4-14 18-26 22 12 18 26v15h9V90h-2l6-12 6 12h-2v44h10v-26h12v14h21v-20h37v18h44v66Z"/>
-      <path d="M401 78v10m-18 24h36m-47-39v8m60-8v8" stroke="#20594f" stroke-width="3"/>
-      <path d="M62 174h498v126H20Z" fill="#478e7f"/>
-      <path d="M372 186h62m-38 9h57m-13 12h52m-43 33h69m-117 23h65m47-80h32" stroke="#f6d594" stroke-width="4" stroke-linecap="round"/>
-      <path d="M168 65q12-4 19 6 5-13 17-14m12-16q8-4 15 3 4-9 13-10m-25 47q8-2 13 5 4-8 13-9" stroke="#d1e5d8" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M0 300q92-40 240-36l320 11v25Z" fill="#0b322f"/>
-      <g transform="translate(47 6) rotate(-4 214 210)">
-        <rect x="18" y="218" width="343" height="67" rx="30" fill="#88c9ae"/>
-        <path d="M338 268H54q-20 0-20-16t20-16h278" fill="none" stroke="#236255" stroke-width="7" stroke-linecap="round"/>
-        <path d="M100 218h80v67h-80z" fill="#186254"/><path d="M109 218v67m59-67v67" stroke="#dff4d6" stroke-width="5"/>
-        <path d="M140 221v60" stroke="#86c5a7" stroke-width="18" stroke-dasharray="4 6"/>
-      </g>
-      <g transform="rotate(3 260 184)">
-        <rect x="82" y="160" width="340" height="68" rx="29" fill="#ffdda5"/>
-        <path d="M105 179h281q17 0 17 15t-17 15H108" fill="none" stroke="#c78151" stroke-width="7" stroke-linecap="round"/>
-        <path d="M265 160h75v68h-75Z" fill="#ad4833"/><path d="M278 160v68m49-68v68" stroke="#f9be82" stroke-width="6"/>
-      </g>
-      <g transform="rotate(-5 225 125)">
-        <rect x="115" y="96" width="279" height="73" rx="32" fill="#e9764d"/>
-        <path d="M366 115H153q-21 0-21 17t21 17h210" fill="none" stroke="#933f31" stroke-width="8" stroke-linecap="round"/>
-        <path d="M174 96h115v96q-63 9-115-2Z" fill="#c35235"/>
-        <path d="M174 116h115v45H174Z" fill="url(#weave)"/>
-        <path d="M174 98h115v12H174Zm0 72h115v12H174Z" fill="url(#stitch)"/>
-        <path d="M180 188v15m14-13v16m14-14v15m14-15v16m14-15v15m14-15v16m14-17v15m14-16v15" stroke="#ffbe80" stroke-width="6" stroke-linecap="round"/>
-      </g>
-    </svg>
   </div>
-  <button id="returnChoice" hidden></button>
-  <div id="roles" class="chooser">
-    <button class="choice" data-user="Donor">
-      <svg class="art" viewBox="0 0 64 64" fill="none" stroke="#853d27" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" aria-hidden="true">
-        <path d="M33 34 20 21C10 9 25 1 33 12 41 1 56 9 46 21Z" fill="#ff9a72"/>
-        <path d="M6 40h12q6-9 15-5l9 3q5 3 0 7l12-6q8-2 6 5L39 57q-5 2-10 0l-12-5H6Z" fill="#ffe2b6"/><path d="M31 45h11M6 38h10v17H6Z" fill="#ee9663"/>
-      </svg>
-      <b>Donor</b><span>Record a blanket donation and track its delivery.</span>
-    </button>
-    <button class="choice" id="chooseVolunteer">
-      <svg class="art" viewBox="0 0 64 64" stroke="#174f46" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none" aria-hidden="true">
-        <path d="M5 15h33v32H5Z" fill="#8acbb6"/><path d="M38 24h11l10 13v10H38Z" fill="#ffd093"/><path d="M43 29h9l6 9H43Z" fill="#fff"/>
-        <path d="M15 29h13m-6-6v12" stroke-width="4"/><g fill="#fff"><circle cx="16" cy="48" r="6"/><circle cx="48" cy="48" r="6"/></g>
-      </svg>
-      <b>Volunteer</b><span>Pick up bundles and deliver them to a shelter.</span>
-    </button>
-    <button class="choice" data-user="Desk">
-      <svg class="art" viewBox="0 0 64 64" stroke="#574225" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-        <path d="M10 26 32 10l22 16v29H10Z" fill="#ffda95"/><path d="M4 26 32 5l28 21-5 6L32 14 9 32Z" fill="#e99653"/>
-        <path d="M24 55V38h16v17" fill="#fff"/><path d="M32 22v10m-5-5h10M5 55h54"/>
-      </svg>
-      <b>Shelter desk</b><span>Update blanket requests and confirm deliveries.</span>
-    </button>
-  </div>
-  <div id="volunteers" class="chooser" hidden></div>
+  <div id="participate">
+    <button id="returnChoice" hidden></button>
+    <h2 id="roleTitle" tabindex="-1">How would you like to help?</h2>
+    <p id="introText" hidden>Choose a demo name. Return with the same name to manage your pickups.</p>
+    <div id="roles" class="chooser">
+      <button class="choice" data-user="Donor">
+        <svg class="art" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 16 8.5 9A4.6 4.6 0 0 1 16 3.8 4.6 4.6 0 0 1 23.5 9Z"/>
+          <path d="M2 20h5v9H2zM7 22l5-3h7a2.5 2.5 0 0 1 0 5h-5m7-1 6-3a2.2 2.2 0 0 1 2 4l-10 6-12-3"/>
+        </svg>
+        <b>Donor</b><span>Record a blanket donation and track its delivery.</span>
+      </button>
+      <button class="choice" id="chooseVolunteer">
+        <svg class="art" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M5 7h14v16H11m-6 0H2v-6m17-6h6l5 7v5h-3m-8 0h2M2 11h8m-9 4h6"/>
+          <circle cx="8" cy="24" r="3.2"/><circle cx="24" cy="24" r="3.2"/>
+        </svg>
+        <b>Volunteer</b><span>Pick up bundles and deliver them to a shelter.</span>
+      </button>
+      <button class="choice" data-user="Desk">
+        <svg class="art" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M1 15 16 3l15 12M5 12v16h22V12m-11 1v9m-4.5-4.5h9"/>
+        </svg>
+        <b>Shelter desk</b><span>Update blanket requests and confirm deliveries.</span>
+      </button>
+    </div>
+    <div id="volunteers" class="chooser" hidden></div>
   <p id="roleNote">This is a demo. Switch roles at any time to follow a bundle from donation to delivery.</p>
+  </div>
+  <div id="faq">
+    <h2 id="faqTitle" tabindex="-1">Common questions</h2>
+    <div>
+      <details><summary>How many blankets can I donate?</summary><p>Record 5 to 50 blankets at a time in multiples of five. Each bundle goes to a volunteer for delivery. Use a sample alias in this demo.</p></details>
+      <details><summary>How does WarmLink choose a shelter?</summary><p>WarmLink suggests the coldest shelter with an open request for at least five blankets. If temperatures match, the larger unmet request comes first.</p></details>
+      <details><summary>What if a shelter closes during a delivery?</summary><p>Open My pickups. If you’ve collected your bundle, you can redirect it to another shelter or record a return after bringing it back. An uncollected reservation is released automatically.</p></details>
+      <details><summary>When does a delivery count?</summary><p>The shelter desk confirms receipt after drop-off. Donors can then find the updated total under Donation receipts.</p></details>
+    </div>
+  </div>
 </main>
 <dialog id="guide" aria-labelledby="guideTitle">
   <h2 id="guideTitle"></h2>
@@ -727,7 +665,6 @@ button{transition:background .2s}
   <div class="line"><button class="secondary" id="skipGuide"></button><button id="startTask"></button></div>
 </dialog>
 <div id="shell" hidden>
-<nav id="menu" aria-label="Main navigation"></nav>
 <main>
 <section>
   <small>BHOPAL <b class="wide-only"> &nbsp; / &nbsp; WINTER RELIEF </b> · DEMO LOCATIONS</small>
@@ -754,10 +691,6 @@ button{transition:background .2s}
   <div><b id="taskTitle"></b><span id="taskDetail"></span></div>
   <a class="action" id="taskLink"></a>
 </div>
-<article data-view="dashboard" style="flex-wrap:wrap;background:#e1f1ea">
-<div><b>Two volunteers, one bundle</b><span>Test Cedar on a separate sample board. Your inventory stays unchanged.</span></div>
-<button onclick="showReplay()">Run dispatch test</button>
-<div id="proof" role="status" style="flex-basis:100%;line-height:1.6" hidden></div></article>
 <div id="reroutes" role="status"></div>
 <div hidden id="inbox" data-view="handoffs">
   <h2>Open reports</h2><div id="reports"></div>
@@ -811,6 +744,10 @@ button{transition:background .2s}
   <div class="line"><h2 id="mapHeading">Relief map</h2><button id="closeMap" autofocus>Close map</button></div>
 </dialog>
 <details id="impact" data-view="dashboard" open><summary>Delivery progress</summary><p id="summary"></p><div id="chart"></div><span id="colorKey">Green · Delivered　 Gold · Reserved　 Grey · Unassigned</span></details>
+  <article data-view="dashboard" id="dispatchTest">
+<div><b>Two volunteers, one bundle</b><span>Test Cedar on a separate sample board. Your inventory stays unchanged.</span></div>
+<button onclick="showReplay()">Run dispatch test</button>
+<div id="proof" role="status" style="flex-basis:100%;line-height:1.6" hidden></div></article>
   <div id="work" hidden data-view="pickups mine">
     <h2>Collection points</h2>
     <div id="filters" role="group" aria-label="Filter pickups">
@@ -1257,12 +1194,28 @@ function replay() {
     showPage();
   }
   switchRole.onclick = () => openChooser("welcome",location.hash.slice(2));
+  for (const jump of document.querySelectorAll("[data-jump]")) {
+    jump.onclick = () => {
+      const target = document.getElementById(jump.dataset.jump);
+      target.focus({preventScroll:true});
+      target.scrollIntoView({behavior:systemMotion.matches?"instant":"smooth"});
+    };
+  }
+  const masthead = document.querySelector("header");
+  function syncHeader() { masthead.classList.toggle("floating", window.scrollY > 24); }
+  window.addEventListener("scroll",syncHeader,{passive:true});
+  syncHeader();
+  volunteerShortcut.onclick = () => chooseVolunteer.click();
   chooseVolunteer.onclick = () => openChooser("volunteers",history.state?.resume);
   volunteers.innerHTML = volunteerNames.map(name=>
     `<button class="choice" data-user="${name}"><b>${name}</b><span>Demo volunteer</span></button>`
   ).join("");
   function refreshVolunteers() {
     if (!state) return;
+    shelterCount.textContent = state.sites.length;
+    pointCount.textContent = new Set(state.runs.map(r=>r.name)).size;
+    requestCount.textContent = state.sites.reduce((n,site)=>n+site.need,0);
+    overview.hidden = false;
     for (const button of volunteers.children) {
       const active = state.runs.filter(r=>r.owner===button.dataset.user && !r.done).length;
       button.querySelector("span").textContent = active === 0 ? "No active pickups"
@@ -1294,10 +1247,15 @@ function replay() {
     history.replaceState({user:currentUser,resume,fromRoles},"","#/"+view);
     roles.hidden = pickingName;
     volunteers.hidden = !pickingName;
-    introTitle.textContent = pickingName ? "Choose a volunteer" : "How would you like to help?";
-    introText.textContent = pickingName
-      ? "Choose a demo name. Return with the same name to manage your pickups."
-      : "Get blankets to shelters in Bhopal. Choose a role to get started.";
+    const landing = !pickingName && !currentUser;
+    document.body.classList.toggle("landing",landing);
+    intro.hidden = !landing;
+    faq.hidden = !landing;
+    roleTitle.textContent = pickingName ? "Choose a volunteer" : "How would you like to help?";
+    introText.hidden = !pickingName;
+    skipLink.hash = landing ? "introTitle" : "roleTitle";
+    roleTitle.setAttribute("role","heading");
+    roleTitle.setAttribute("aria-level",landing?"2":"1");
     returnChoice.hidden = !pickingName && !currentUser;
     returnChoice.textContent = pickingName ? "Back to roles" : "Continue as "+displayName(currentUser);
     returnChoice.onclick = () => {
@@ -1309,7 +1267,7 @@ function replay() {
     document.title = (pickingName ? "Choose a volunteer" : "Welcome")+" · WarmLink";
     if (!initial) {
       window.scrollTo(0,0);
-      introTitle.focus({preventScroll:true});
+      (landing ? introTitle : roleTitle).focus({preventScroll:true});
     }
   }
   function navigate(path) {
@@ -1332,6 +1290,7 @@ function replay() {
     const path = location.hash.slice(2);
     const choosing = !signedInUser && (!currentUser || path === "welcome" || path === "volunteers");
     document.body.classList.toggle("choosing",choosing);
+    if (!choosing) document.body.classList.remove("landing");
     welcome.hidden = !choosing;
     shell.hidden = choosing;
     skipLink.hash = choosing ? "introTitle" : "pageTitle";

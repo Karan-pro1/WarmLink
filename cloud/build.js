@@ -14,12 +14,12 @@ function replaceBlock(s,start,end,replacement){
   if(i<0||j<0)throw Error("Missing dashboard boundary "+start);
   return s.slice(0,i)+replacement+s.slice(j);
 }
-page=replaceBlock(page,"</style><link",'<a class="skip"',`</style>
+page=replaceBlock(page,"<link data-map",'<a class="skip"',`
 <meta name="referrer" content="no-referrer">
 <section id="gate" style="max-width:620px;margin:10vh auto">
 <small>WARMLINK / BHOPAL</small><h1>Winter relief dispatch</h1>
 <p id="hint">Shared pilot for invited volunteers, donors and shelter staff. Use sample data only.</p>
-<button id="login" style="background:#ffd3a1;color:#163c36">Sign in with Cognito</button>
+<button id="login">Sign in with Cognito</button>
 <button id="leave">Sign out</button></section>
 <div id="workspace" hidden>`);
 page=replaceBlock(page,'  <button id="switchRole"','</header>',
@@ -43,6 +43,7 @@ new Function(code);
 write("web/index.html",page+'</div><script src="/login.js"></script>');
 write("web/dashboard.js",code);
 write("web/login.js",read("cloud/login.js"));
+fs.cpSync(path.join(root,"docs/assets"),path.join(out,"web/assets"),{recursive:true});
 for(const file of ["server.js","rules.cedar","cloud/api.js","cedar-license.txt"])
   write("backend/"+file,read(file));
 const cedar="node_modules/@cedar-policy/cedar-wasm";

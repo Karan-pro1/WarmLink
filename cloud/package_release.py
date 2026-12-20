@@ -8,6 +8,9 @@ files = ["deploy.sh", "invite.sh", "cleanup.sh", "template.yaml",
          "web/index.html", "web/login.js", "web/dashboard.js",
          "backend/server.js", "backend/cloud/api.js", "backend/rules.cedar",
          "backend/cedar-license.txt"]
+files += ["web/assets/" + name for name in
+          ["warmlink.css", "blankets.jpg", "anton.woff2", "dm-sans.woff2",
+           "anton-license.txt", "dm-sans-license.txt"]]
 files += ["backend/node_modules/@cedar-policy/cedar-wasm/" + name for name in
           ["package.json", "nodejs/package.json", "nodejs/cedar_wasm.js",
            "nodejs/cedar_wasm_bg.wasm"]]

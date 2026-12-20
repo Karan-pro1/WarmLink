@@ -117,12 +117,27 @@ function replay() {
 module.exports = { seed, change, replay };
 function createServer(directory) {
   const file = require("node:path").join(directory,"state.json");
+  const assets = new Map([
+    ["/assets/warmlink.css", "text/css; charset=utf-8"],
+    ["/assets/blankets.jpg", "image/jpeg"],
+    ["/assets/anton.woff2", "font/woff2"],
+    ["/assets/dm-sans.woff2", "font/woff2"],
+  ]);
   let state = fs.existsSync(file)
     ? JSON.parse(fs.readFileSync(file))
     : seed();
   return http
     .createServer(async (req, res) => {
       res.setHeader("Cache-Control", "no-store");
+      if (assets.has(req.url)) {
+        const path = require("node:path").join(__dirname,"docs",req.url);
+        return fs.readFile(path,(error,data)=>{
+          if (error) return res.writeHead(404).end();
+          res.setHeader("Content-Type",assets.get(req.url));
+          res.setHeader("Cache-Control","no-cache");
+          res.end(data);
+        });
+      }
       if (req.url === "/") {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
         if (!fs.existsSync("index.html")) {

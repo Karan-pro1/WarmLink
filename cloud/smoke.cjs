@@ -37,7 +37,8 @@ async function session(browser,user,width){
       return route.fulfill({status:reply.statusCode,body:reply.body,headers:reply.headers});
     }
     const file=u.pathname==="/"?"/index.html":u.pathname;
-    if(!["/index.html","/dashboard.js","/login.js"].includes(file))return route.abort();
+    if(!["/index.html","/dashboard.js","/login.js","/assets/warmlink.css","/assets/blankets.jpg",
+         "/assets/anton.woff2","/assets/dm-sans.woff2"].includes(file))return route.abort();
     return route.fulfill({path:path.join(__dirname,"out/web",file)});
   });
   await p.goto("http://localhost/");

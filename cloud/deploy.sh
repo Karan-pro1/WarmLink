@@ -24,7 +24,7 @@ app=$(output App)
 api=$(output Api)
 status=$(curl -sS -o /dev/null -w '%{http_code}' "$api/api")
 [[ $status = 401 ]] || { echo "Expected anonymous API rejection (401), got $status. Retry after propagation."; exit 1; }
-python3 -m zipfile -c site.zip web/index.html web/login.js web/dashboard.js web/config.json
+python3 -m zipfile -c site.zip web/index.html web/login.js web/dashboard.js web/config.json web/assets
 deployment=$(aws amplify create-deployment --app-id "$app" --branch-name main --output json)
 job=$(jq -er .jobId <<< "$deployment")
 curl -fsS --upload-file site.zip "$(jq -er .zipUploadUrl <<< "$deployment")"
