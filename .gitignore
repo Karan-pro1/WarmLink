@@ -1,3 +1,7 @@
 node_modules/
 state.json
 state.tmp
+
+.cloud-tools/
+cloud/out/
+WarmLink-AWS.zip
