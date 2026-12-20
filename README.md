@@ -4,6 +4,10 @@
 
 Built by **Syntax Heist** for Winter Hacks 2026 · Blanket Run
 
+## Optional AWS pilot
+
+[Deploy the shared pilot from CloudShell](cloud/README.md). This separate build uses Amplify Hosting, Cognito, HTTP API, Lambda with Cedar, and conditional writes in DynamoDB. The public browser demo below remains available without an account.
+
 ## Try it in two minutes
 
 Choose **Donor**, **Volunteer** or **Shelter desk** on the welcome screen. Volunteers then choose a demo name. Each name shows its active pickup count. These are simulated identities. Use sample aliases only.
